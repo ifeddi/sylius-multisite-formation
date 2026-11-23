@@ -1,0 +1,5 @@
+{% set origin = (hookable_metadata.context.product.origin ?? '')|trim %}
+
+{% if origin is not empty %}
+    <p class="mb-3">{{ 'app.ui.product_origin'|trans({'%origin%': origin}) }}</p>
+{% endif %}

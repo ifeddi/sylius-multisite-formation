@@ -2,7 +2,7 @@
 
 Ce guide permet de **simuler un ticket de bout en bout sur une machine de développement**, avec le [process agentique](process-agentique.md) du projet. Les tickets sont ceux de la [roadmap](roadmap.md).
 
-> **Statut** : ce guide n'a été écrit que depuis un seul poste, et seules les étapes 1 à 2 de la boucle (exploration, plan) ont été éprouvées de bout en bout. Il doit être validé sur une machine vierge (ticket S1-5) : signalez tout écart avec le modèle de ticket « Bug ».
+> **Statut** : ce guide n'a été écrit et éprouvé que depuis un seul poste (Windows). La boucle complète, de l'exploration à la pull request, a été suivie sur trois tickets : S1-1 (`make qa`), B-1 (synchronisation Salesforce) et S1-2 (origine du produit sur la boutique). Il doit encore être validé sur une machine vierge (ticket S1-5) : signalez tout écart avec le modèle de ticket « Bug ».
 
 ## 1. Prérequis
 
@@ -42,7 +42,7 @@ Les sites répondent sur `http://localhost` (HQ), `http://fr.sylius.localhost`, 
 - Les tickets sont les issues des jalons **Sprint 1** et **Sprint 2**.
 - Prenez un ticket « prêt » (contexte, objectif, critères d'acceptation, pistes).
 - Le label `stretch` indique un ticket optionnel ; `fichiers-protégés` indique que chaque modification demande une validation humaine (voir plus bas).
-- **Premier essai complet** : prenez un ticket **non protégé**, par exemple S1-3 ([#12](https://github.com/ifeddi/sylius-multisite-formation/issues/12)). Le ticket guidé S1-2 (section 9) est protégé : la simulation s'y arrête au plan.
+- **Premier essai complet** : prenez un ticket **non protégé**, par exemple S1-3 ([#12](https://github.com/ifeddi/sylius-multisite-formation/issues/12)). Le ticket guidé S1-2 (section 9) est déjà réalisé : son code est dans le dépôt, il se lit et se vérifie, mais ne se refait pas.
 
 ## 4. Créer une branche
 
@@ -121,23 +121,70 @@ bash scripts/formation/init-local.sh --reset
 | `502 Bad Gateway` après un redémarrage de php | `docker compose restart nginx` |
 | nginx ou MySQL ne démarre pas | Port 80 ou 3306 déjà utilisé sur le poste |
 | ECS signale des fins de ligne sur des fichiers existants (Windows), et `make qa` s'arrête sur ECS (PHPStan et PHPUnit ne sont alors pas lancés ; `make test` reste possible) | Les fichiers sont en CRLF dans la copie de travail (`core.autocrlf`), alors qu'ils sont en LF dans Git : la CI (Linux) fait foi. Pour contrôler seulement le code de la formation : `docker compose exec -T -e XDEBUG_MODE=off php vendor/bin/ecs check src/Formation tests/Formation` |
+| Page de la boutique : « Fatal error: Maximum execution time of 30 seconds exceeded in …/vendor/symfony/filesystem/Filesystem.php » | En développement (`debug=true`), le cache est reconstruit pendant la requête web après un changement de configuration, de template ou de traduction, ou après un changement de branche. Sur le poste Windows de l'auteur, ce préchauffage dure environ 34 secondes même avec `XDEBUG_MODE=off`, au-delà des 30 secondes d'une requête web. Préchauffer en ligne de commande (pas de limite de temps) avec `make cr` (équivalent : `docker compose exec -T -e XDEBUG_MODE=off php php bin/console cache:warmup`), puis recharger la page. À refaire après chaque changement de branche ou de configuration. La configuration de la limite de temps n'a pas été étudiée (non vérifié) |
+| Pages de la boutique lentes en développement (environ 5 secondes, cache chaud) | Mesure faite sur le poste Windows de l'auteur (montage de dossier). La variable `XDEBUG_MODE: debug` figure dans l'environnement du conteneur ; son effet sur cette durée n'a pas été mesuré séparément |
+| Sur une fiche produit, l'appel Ajax `/fr_FR/adyen/express-checkout/product-configuration` répond 500 (« Expected an instance of Sylius\Component\Core\Model\PaymentMethodInterface. Got: NULL ») | Bruit connu, sans conséquence sur l'affichage de la page : les fixtures ne créent aucune méthode de paiement Adyen. L'erreur n'est **pas corrigée** ; elle est antérieure au ticket S1-2 (présente dans le journal depuis le 9 novembre) |
 
 Autres cas : [Dépannage du README de la formation](README.md). Pour signaler un défaut de ce guide : modèle de ticket « Bug ».
 
 ## 9. Ticket guidé, afficher l'origine du produit (S1-2)
 
-Ticket : [#11](https://github.com/ifeddi/sylius-multisite-formation/issues/11), taille M, **protégé** (la simulation s'arrête au plan). Objectif : afficher « Origine : *pays* » sur la fiche produit de la boutique, avec un Twig Hook.
+Ticket : [#11](https://github.com/ifeddi/sylius-multisite-formation/issues/11), taille M, **protégé**. Objectif : afficher « Origine : *pays* » sur la fiche produit de la boutique, avec un Twig Hook.
 
-**Ce que l'exploration doit trouver** (pour vérifier votre rapport, sans la solution complète) :
-- le Twig Hook de la fiche produit de la boutique et sa priorité, dans le code de Sylius ;
-- le fichier de configuration du projet qui sert de modèle pour déclarer un hook (`config/packages/formation_m04_twig_hooks.yaml`) ;
-- que le champ `origin` existe déjà et comment il est exposé ;
-- la clé de traduction existante et les langues couvertes ;
-- le risque lié au périmètre des agents (`backend-dev` n'écrit pas dans `templates/shop/`) : le ticket est donc « protégé ».
+**Ce ticket est réalisé** : son code, ses tests et sa configuration sont dans le dépôt, il n'y a donc rien à refaire. Il reste « protégé » parce qu'il a élargi le périmètre de l'agent `backend-dev` (fichiers de `.claude/` et [process agentique](process-agentique.md)). Cette section sert à lire un ticket terminé : ce que l'exploration devait trouver, les décisions prises et la vérification manuelle. Le premier ticket complet conseillé reste S1-3 (non protégé).
 
-**Comment vérifier le résultat** : ouvrir la fiche du produit `OLIVE_OIL` sur le site français, vérifier qu'« Origine : Italie » s'affiche, puis qu'un produit sans origine n'affiche rien et qu'une origine contenant du HTML est échappée.
+### Ce que l'exploration devait trouver
+
+- **Le hook et son piège d'ordre.** Le hook de la fiche produit est `sylius_shop.product.show.content.info.summary` (Sylius 2.3.1, `vendor/sylius/sylius/src/Sylius/Bundle/ShopBundle/Resources/config/app/twig_hooks/product/show.yaml`, lignes 35 à 56). Sylius affiche la priorité **la plus haute en premier**. Ordre réel observé avec `bash scripts/formation/console.sh sylius:debug:twig-hooks sylius_shop.product.show.content.info.summary` : `header` 500, `average_rating` 400, Mollie 350, `prices` 300, `catalog_promotions` 200, `origin` 150, `add_to_cart` 100, PayPal 50, `short_description` 0. Le ticket proposait « entre `short_description` (0) et `add_to_cart` (100) », soit une priorité 50 : la ligne aurait alors été affichée **après** le bouton d'ajout au panier.
+- **Le modèle de configuration.** `config/packages/formation_m04_twig_hooks.yaml` déclare déjà deux hooks du back-office ; le hook de la boutique s'y ajoute, sans copier de template du cœur de Sylius.
+- **Le champ `origin`.** Il existe déjà sur `Product` (module M2) et se lit dans le template par `hookable_metadata.context.product.origin`. C'est une chaîne libre, saisie à la main : elle peut être vide ou contenir du HTML, donc le template la nettoie (`|trim`) et l'échappe (échappement automatique de Twig).
+- **Les traductions et le repli.** Le domaine `messages` existe en français et en anglais ; il n'existait pas en allemand. Le repli (`config/packages/translation.yaml`) passe par la locale par défaut puis par `en`.
+- **Le risque de périmètre.** Avant ce ticket, `backend-dev` n'écrivait pas dans `templates/shop/`. Il fallait donc élargir son périmètre, ce qui touche `.claude/` (fichiers protégés).
+- **Les fixtures.** Elles ne contiennent ni cas d'origine vide ni origine avec du HTML : ces cas sont couverts par les tests et par la vérification manuelle ci-dessous.
+
+### Décisions prises
+
+| Décision | Choix | Raison |
+|---|---|---|
+| Priorité du hook | 150 | Place l'origine après les prix et les promotions (200), avant le formulaire d'ajout au panier (100). Écart assumé avec la piste du ticket (priorité 50). Validée par le propriétaire |
+| Libellé | Clé à paramètre `app.ui.product_origin` (« Origine : %origin% », « Origin: %origin% », « Herkunft: %origin% ») | Un seul message par langue, sans concaténer de texte dans le template |
+| Allemand | `translations/messages.de.yaml` créé, **volontairement partiel** (2 clés : `app.ui.origin` et `app.ui.product_origin`) | Le reste retombe sur l'anglais par repli |
+| Périmètre de `backend-dev` | Élargi à `templates/shop/`, pour les Twig Hooks uniquement | Le ticket l'exige ; revue du propriétaire sur les fichiers de `.claude/` |
+
+### Fichiers du ticket
+
+- `templates/shop/product/show/content/info/summary/origin.html.twig` : le paragraphe `<p class="mb-3">`, absent si l'origine est vide.
+- `config/packages/formation_m04_twig_hooks.yaml` : le hookable `origin`, priorité 150.
+- `translations/messages.fr.yaml`, `messages.en.yaml`, `messages.de.yaml` : libellés `app.ui.origin` et `app.ui.product_origin`.
+- `tests/Formation/Module04Admin/` : `ShopProductOriginTemplateTest.php` (17 tests), `OriginTranslationsTest.php` (8 tests), `ShopOriginHookConfigurationTest.php` (4 tests), soit 29 tests, à lancer avec `make test`.
+
+### Vérification manuelle (faite sur l'instance locale le 22 et 23 novembre 2026, Sylius 2.3.1)
+
+Produit `OLIVE_OIL` (origine `Italie` dans les fixtures).
+
+1. **Cas nominal.**
+   - Site français, `http://fr.sylius.localhost/fr_FR/products/huile-d-olive-vierge-extra-750-ml` : un paragraphe `Origine : Italie` s'affiche sous le prix et avant la quantité et le bouton d'ajout au panier.
+   - Site allemand, `http://de.sylius.localhost/de_DE/products/natives-olivenoel-extra-750-ml` : « Herkunft: Italie ».
+   - Site anglais : **non contrôlé à la main**, couvert par les tests seulement.
+2. **Origine absente.** La commande `formation:products:set-origin` ne peut pas remettre une origine à `NULL` (son argument est une chaîne obligatoire). Pour le test, mise à `NULL` en SQL : `docker compose exec -T mysql mysql -uroot sylius_dev -e "update sylius_product set origin=NULL where code='OLIVE_OIL'"`. Résultat : plus aucun paragraphe d'origine dédié. Il reste « Origine : Italie. » **dans la description courte** : c'est une donnée des fixtures (`src/Formation/Module07Catalog/Fixture/ProductEnrichmentFixture.php`), hors du hook.
+3. **Origine avec du HTML.** Simulation d'abord, puis écriture :
+   ```bash
+   bash scripts/formation/console.sh formation:products:set-origin '<b>gras</b>' --code=OLIVE_OIL --dry-run   # annonce 1 produit
+   bash scripts/formation/console.sh formation:products:set-origin '<b>gras</b>' --code=OLIVE_OIL
+   ```
+   La page affiche le texte « Origine : <b>gras</b> ». Le HTML de la page contient `Origine : &lt;b&gt;gras&lt;/b&gt;` et aucune balise `<b>` n'est créée.
+4. **Rétablissement.** `bash scripts/formation/console.sh formation:products:set-origin 'Italie' --code=OLIVE_OIL`, puis contrôle SQL : `select code, origin from sylius_product where code='OLIVE_OIL'` et aucun produit sans origine. Ne jamais recharger les fixtures pour cela : cela efface toutes les données.
+
+### Limites connues
+
+- « Italie » est une chaîne libre, non traduite et saisie en français : elle s'affiche aussi sur les sites anglais et allemand (« Origin: Italie », « Herkunft: Italie »). Seul le libellé est traduit.
+- `|trim` ne retire pas une espace insécable : une origine faite d'une seule espace insécable afficherait « Origine : » sans valeur.
+- Le test de rendu s'appuie sur un Twig nu : il ne prouve pas que le hook est enregistré dans le noyau. Ce sont `sylius:debug:twig-hooks` et le contrôle manuel qui le prouvent.
+- Deux autres hooks occupent le même bloc : Mollie (350) et PayPal (50).
+- Sur fixtures, la fiche d'`OLIVE_OIL` affiche l'origine deux fois (paragraphe du hook et description courte). Le doublon est connu et n'est pas corrigé.
+- En cas de page lente ou d'erreur après un changement de branche : voir le dépannage (section 8, « Maximum execution time »).
 
 ## 10. Ce qui n'existe pas encore
 
 - Devcontainer : ticket S1-4.
-- Validation de ce guide sur une machine vierge : ticket S1-5. Les étapes 3 à 7 de la boucle n'ont pas encore été éprouvées de bout en bout.
+- Validation de ce guide sur une machine vierge : ticket S1-5. La boucle complète a été suivie sur trois tickets depuis un seul poste ; elle reste à éprouver sur une autre machine.

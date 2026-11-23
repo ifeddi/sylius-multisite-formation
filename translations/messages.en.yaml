@@ -7,3 +7,4 @@ app:
         suppliers: Suppliers
         contact_email: Contact e-mail
         origin: Origin
+        product_origin: 'Origin: %origin%'

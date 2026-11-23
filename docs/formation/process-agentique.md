@@ -31,11 +31,11 @@ Ce document décrit comment le projet encadre le développement avec des agents 
 | `explorer` | Read, Grep, Glob (pas d'accès au web) | nulle part |
 | `reviewer` | Read, Grep, Glob | nulle part (la diff lui est fournie) |
 | `qa` | Read, Grep, Glob, Bash | nulle part (il exécute les contrôles) |
-| `backend-dev` | Read, Grep, Glob, Edit, Write, Bash | `src/Formation/`, `src/Entity/`, `config/packages/formation_*`, nouvelles migrations, etc. (limite écrite dans son prompt) |
+| `backend-dev` | Read, Grep, Glob, Edit, Write, Bash | `src/Formation/`, `src/Entity/`, `config/packages/formation_*`, `templates/admin/`, `templates/shop/` (Twig Hooks), nouvelles migrations, etc. (limite écrite dans son prompt) |
 | `test-writer` | idem | `tests/` |
 | `docs-writer` | Read, Grep, Glob, Edit, Write | `README.md`, `docs/` |
 
-Il n'y a pas d'agent `frontend-dev` : le projet n'a pas d'interface propre, les Twig Hooks ne sont utilisés que pour le back-office (module M4).
+Il n'y a pas d'agent `frontend-dev` : le projet n'a pas d'interface propre. Les Twig Hooks servent au back-office (module M4) et à la fiche produit de la boutique (ticket S1-2) ; ils sont écrits par `backend-dev`, qui ne copie jamais un template du cœur de Sylius.
 
 ## 3. Permissions partagées
 
