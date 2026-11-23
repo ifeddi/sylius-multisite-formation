@@ -49,6 +49,18 @@ Du lundi 7 au vendredi 18 décembre 2026. Charge estimée : **8 jours** sur 10 (
 
 Ordre recommandé : S2-1, S2-2, S2-3, S2-4, S2-5, S2-6, puis S2-7 s'il reste de la capacité (à scinder en deux si le sprint est serré).
 
+## Backlog
+
+Tickets hors des deux sprints : ils ne sont pas comptés dans les charges ci-dessus.
+
+| Ticket | Titre | Taille | Charge (j) | Nature | Dépend de | Protégé |
+|---|---|---|---|---|---|---|
+| [#25](https://github.com/ifeddi/sylius-multisite-formation/issues/25) B-1 | Synchroniser les clients et les commandes payées vers Salesforce, de façon asynchrone (Messenger, RabbitMQ) | L | 3 | Fonctionnalité | | oui |
+
+Documentation : [Synchronisation vers Salesforce](salesforce.md) (module M17). Le code est écrit et testé sans réseau, mais **jamais exécuté contre Salesforce** : aucune organisation de test n'est disponible.
+
+**Recoupement avec S2-3 ([#18](https://github.com/ifeddi/sylius-multisite-formation/issues/18))** : B-1 crée un service `worker` (dans `compose.override.dist.yml`) qui consomme le transport `salesforce`. S2-3 se réduit donc aux transports Doctrine de Sylius (files `main` et `catalog_promotion_removal`, aujourd'hui consommées à la main) : le `worker` existant est à réutiliser ou à étendre, sans en créer un second sur le même transport.
+
 ## Dépendances et conflits
 
 ```mermaid

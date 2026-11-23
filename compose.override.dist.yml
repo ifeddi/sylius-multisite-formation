@@ -1,11 +1,13 @@
 services:
     php:
-        image: ghcr.io/sylius/sylius-php:8.3-fixuid-xdebug-alpine
+        build:
+            args:
+                PHP_IMAGE: ghcr.io/sylius/sylius-php:8.3-fixuid-xdebug-alpine
         user: ${DOCKER_USER:-1000:1000}
         depends_on:
             mysql:
                 condition: service_healthy
-        environment:
+        environment: &php-env
             # You can move these environment variables to your .env.local file
             APP_ENV: ${APP_ENV:-dev}
             APP_SECRET: EDITME
@@ -18,6 +20,9 @@ services:
             SYLIUS_MESSENGER_TRANSPORT_CATALOG_PROMOTION_REMOVAL_FAILED_DSN: doctrine://default?queue_name=catalog_promotion_removal_failed
             SYLIUS_MESSENGER_TRANSPORT_PAYMENT_REQUEST_DSN: sync://
             SYLIUS_MESSENGER_TRANSPORT_PAYMENT_REQUEST_FAILED_DSN: sync://
+            # Synchronisation Salesforce (ticket #25) : transport RabbitMQ, désactivée tant que SALESFORCE_ENABLED=0
+            SALESFORCE_MESSENGER_DSN: "amqp://${RABBITMQ_USER:-sylius}:${RABBITMQ_PASSWORD:-sylius}@rabbitmq:5672/%2f/salesforce"
+            SALESFORCE_MESSENGER_FAILED_DSN: "amqp://${RABBITMQ_USER:-sylius}:${RABBITMQ_PASSWORD:-sylius}@rabbitmq:5672/%2f/salesforce_failed"
             PHP_DATE_TIMEZONE: ${PHP_DATE_TIMEZONE:-UTC}
             XDEBUG_MODE: debug
             XDEBUG_CONFIG: >-
@@ -29,7 +34,7 @@ services:
             PHP_IDE_CONFIG: serverName=sylius
         extra_hosts:
             - "host.docker.internal:host-gateway"
-        volumes:
+        volumes: &php-volumes
           - .:/srv/sylius:rw,cached
           # if you develop on Linux, you may use a bind-mounted host directory instead
 #          - ./var:/srv/sylius/var:rw
@@ -37,6 +42,34 @@ services:
           # if you develop on Linux, you may use a bind-mounted host directory instead
 #          - ./public/media:/srv/sylius/public/media:rw
           - public-media:/srv/sylius/public/media:rw
+    worker:
+        # Consomme les messages du transport salesforce (même image, même environnement et mêmes volumes que php).
+        # Même build que php : l'image est construite si elle n'existe pas encore (le cache évite de la refaire).
+        # Ce service n'existe que dans ce fichier : à recopier dans un compose.override.yml existant.
+        image: sylius-multisite/php:8.3-amqp
+        build:
+            context: docker/php
+            args:
+                PHP_IMAGE: ghcr.io/sylius/sylius-php:8.3-fixuid-xdebug-alpine
+        user: ${DOCKER_USER:-1000:1000}
+        restart: unless-stopped
+        depends_on:
+            mysql:
+                condition: service_healthy
+            rabbitmq:
+                condition: service_healthy
+        environment:
+            <<: *php-env
+            XDEBUG_MODE: "off"
+        extra_hosts:
+            - "host.docker.internal:host-gateway"
+        volumes: *php-volumes
+        command: ["php", "bin/console", "messenger:consume", "salesforce", "--time-limit=3600", "--memory-limit=256M", "-vv"]
+    rabbitmq:
+        volumes:
+            - rabbitmq-data:/var/lib/rabbitmq:rw
+        ports:
+            - "127.0.0.1:15672:15672" # interface de gestion ; le port AMQP 5672 reste interne au réseau Docker
     mysql:
         volumes:
             - mysql-data:/var/lib/mysql:rw
@@ -70,5 +103,6 @@ services:
             - "8025:8025"
 
 volumes:
+    rabbitmq-data:
     mysql-data:
     public-media:
