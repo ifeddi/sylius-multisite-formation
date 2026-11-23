@@ -3,7 +3,7 @@
 Projet `sylius-standard` 2.3.1 avec une instance **multi-sites / multi-marchés** (un channel par site)
 et un module de code par cours de la formation (cours, exercice et correction du [support PowerPoint](Formation_Sylius_3_jours.pptx)).
 
-Autres documents : [données et hotfix](donnees-et-hotfix.md) · [principes SOLID](solid.md) · [ouverture d'un site](ouverture-site.md) · [architecture Docker (DAT)](architecture-docker.md) · [process agentique](process-agentique.md) · [roadmap](roadmap.md) · [simuler un ticket](simuler-un-ticket.md) · [synchronisation Salesforce (M17)](salesforce.md).
+Autres documents : [données et hotfix](donnees-et-hotfix.md) · [principes SOLID](solid.md) · [ouverture d'un site](ouverture-site.md) · [architecture Docker (DAT)](architecture-docker.md) · [process agentique](process-agentique.md) · [roadmap](roadmap.md) · [simuler un ticket](simuler-un-ticket.md) · [synchronisation Salesforce (M17)](salesforce.md) · [scénarios Behat (M18)](behat.md).
 
 ![Architecture du projet : Docker, Sylius, code de formation, données et livraison](diagrams/architecture-projet.png)
 
@@ -175,8 +175,11 @@ Les commandes `php bin/console` de ce tableau se lancent dans le conteneur (voir
 | M16 | Principes SOLID dans Sylius | `docs/formation/solid.md` (erreur et correction par principe, écarts de Sylius, check-list de revue) ; exemples réels dans `src/Formation/` et `tests/Formation/` |
 | M15 | Sécurité (secrets, clés, pipeline) | `scripts/formation/secrets-audit.sh`, `scripts/formation/db-anonymize.sh` + `anonymize.sql`, `.gitignore` (clé de chiffrement, dumps) |
 | M17 | Synchronisation des clients et des commandes payées vers Salesforce, asynchrone (Messenger, RabbitMQ). **Module complémentaire, hors du programme des 3 jours** | `src/Formation/Module17Salesforce/`, `config/packages/formation_m17_salesforce.yaml`, `docs/formation/salesforce.md`, `docker/php/Dockerfile` (extension `amqp`) |
+| M18 | Scénarios Behat générés depuis les critères d'acceptation d'un ticket, exécutés sur une base de test. **Module complémentaire, hors du programme des 3 jours** | `src/Formation/Module18Behat/` (commande `formation:behat:generate`), `scripts/formation/behat-generate.sh`, `Makefile` (`make test-db`, `make behat`, `make behat-generate`), `behat.dist.php` (suite `formation`), `tests/bootstrap.php` et `tests/Formation/Behat/Guard/` (garde : Behat ne tourne que sur `sylius_test`), `config/services_test.yaml`, `features/Formation/`, `tests/Formation/Behat/`, `tests/Formation/Module18Behat/`, `docs/formation/behat.md` |
 
 Le module M17 est complémentaire : le programme reste celui des 16 modules ci-dessus. `make qa` et `make test` ne changent pas (ils exécutent aussi les tests du module M17, dans `tests/Formation/Module17Salesforce/`). La fonction est désactivée par défaut et n'a jamais été exécutée contre Salesforce : voir [la documentation du module](salesforce.md).
+
+Le module M18 est lui aussi complémentaire. Il ajoute l'étape « Scénarios » du [process agentique](process-agentique.md) pour les tickets étiquetés `behat`. Ses tests PHPUnit tournent avec `make test` et `make qa` ; en revanche Behat lui-même n'est pas lancé par la CI : voir [la documentation du module](behat.md).
 
 ## Développement avec l'IA (M12)
 
@@ -189,8 +192,13 @@ Le module M17 est complémentaire : le programme reste celui des 16 modules ci-d
 ```bash
 make qa                                  # ECS + PHPStan + PHPUnit, dans le conteneur php
 make test                                # PHPUnit seul
+make test-db                             # crée la base sylius_test (schéma seul), une fois, pour Behat
+make behat                               # Behat (suite « formation »), environnement test, base sylius_test
+make behat-generate ISSUE=28             # squelettes de scénarios Behat d'un ticket (CLI gh requise)
 scripts/formation/secrets-audit.sh        # inventaire des secrets suivis par Git
 ```
+
+`make behat` et `make test-db` imposent l'environnement `test` et la base `sylius_test` : le hook de Sylius vide la base avant chaque scénario, il ne doit jamais viser `sylius_dev`. Une garde dans `tests/bootstrap.php` refuse aussi tout lancement direct de Behat hors de `test` et de `sylius_test`. Détails, dépannage et limites : [scénarios Behat (M18)](behat.md).
 
 ## CI/CD (M9, M11, M13)
 

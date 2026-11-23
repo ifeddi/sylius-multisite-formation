@@ -73,6 +73,47 @@ check "make cr : cache:warmup seul" "$WARMUP|" "$(calls)"
 FAKE_FAIL_ON="cache:warmup" run cr; RC=$?
 check "make cr échoue si le préchauffage échoue" "non nul" "$([ "$RC" -ne 0 ] && echo 'non nul' || echo 'nul')"
 
+# 2b. Behat : le hook doctrine_orm de Sylius vide la base avant chaque scénario, donc l'environnement test et la base sylius_test sont IMPOSÉS
+BEHAT_GUARD="-e APP_ENV=test -e DATABASE_URL=mysql://root@mysql/sylius_test"
+contains() { case "$1" in *"$2"*) echo oui ;; *) echo non ;; esac; }
+
+run behat ARGS='--suite=x --no-colors'
+check "make behat : code de retour 0" "0" "$?"
+CALLS="$(calls)"
+check "make behat : vide le cache test puis lance Behat avec les arguments" "oui" "$(contains "$CALLS" "php bin/console cache:clear|exec -T -e XDEBUG_MODE=off")"
+check "make behat : environnement test et base sylius_test imposés" "oui" "$(contains "$CALLS" "$BEHAT_GUARD")"
+check "make behat : ne mentionne jamais sylius_dev" "non" "$(contains "$CALLS" "sylius_dev")"
+check "make behat : transports Messenger synchrones" "oui" "$(contains "$CALLS" "-e MESSENGER_TRANSPORT_DSN=sync://")"
+check "make behat : la synchronisation Salesforce est coupée" "oui" "$(contains "$CALLS" "-e SALESFORCE_ENABLED=0")"
+check "make behat : transmet ARGS à Behat" "oui" "$(contains "$CALLS" "vendor/bin/behat --suite=x --no-colors|")"
+
+run behat
+check "make behat sans ARGS : suite du projet par défaut" "oui" "$(contains "$(calls)" "vendor/bin/behat --suite=formation|")"
+
+# Précédence : un DATABASE_URL ou un APP_ENV hérités de l'environnement ne doivent jamais l'emporter sur la garde du Makefile
+OUT="$(DATABASE_URL=mysql://root@mysql/sylius_dev APP_ENV=dev make -n --no-print-directory -C "$ROOT" DOCKER_COMPOSE=fake-compose behat test-db 2> /dev/null | tr -d '\r')"
+check "environnement hérité (dev, sylius_dev) : la garde du Makefile l'emporte" "oui" "$(contains "$OUT" "$BEHAT_GUARD")"
+check "environnement hérité : sylius_dev n'apparaît jamais dans les commandes" "non" "$(contains "$OUT" "sylius_dev")"
+
+run behat NO_CLEAR=1
+check "make behat NO_CLEAR=1 : ne vide pas le cache" "non" "$(contains "$(calls)" "cache:clear")"
+
+FAKE_FAIL_ON="cache:clear" run behat; RC=$?
+check "make behat échoue si le cache ne se vide pas" "non nul" "$([ "$RC" -ne 0 ] && echo 'non nul' || echo 'nul')"
+check "make behat n'exécute pas Behat après un échec du cache" "non" "$(contains "$(calls)" "vendor/bin/behat")"
+
+run test-db
+check "make test-db : code de retour 0" "0" "$?"
+CALLS="$(calls)"
+check "make test-db : crée sylius_test dans MySQL" "oui" "$(contains "$CALLS" "CREATE DATABASE IF NOT EXISTS sylius_test")"
+check "make test-db : schéma dans l'environnement test, base sylius_test" "oui" "$(contains "$CALLS" "$BEHAT_GUARD")"
+check "make test-db : ne mentionne jamais sylius_dev" "non" "$(contains "$CALLS" "sylius_dev")"
+check "make test-db : schéma seul, jamais de fixtures" "non" "$(contains "$CALLS" "fixtures")"
+
+FAKE_FAIL_ON="CREATE DATABASE" run test-db; RC=$?
+check "make test-db échoue si la base ne se crée pas" "non nul" "$([ "$RC" -ne 0 ] && echo 'non nul' || echo 'nul')"
+check "make test-db ne crée pas le schéma après un échec" "non" "$(contains "$(calls)" "schema:update")"
+
 # 3. Une erreur ECS arrête tout : code non nul, ni PHPStan ni PHPUnit
 FAKE_FAIL_ON="vendor/bin/ecs" run qa; RC=$?
 check "make qa échoue si ECS échoue" "non nul" "$([ "$RC" -ne 0 ] && echo 'non nul' || echo 'nul')"
@@ -86,11 +127,13 @@ check "make qa s'arrête après PHPStan" "$ECS|$STAN|" "$(calls)"
 # 5. Les cibles sont déclarées .PHONY : un fichier « qa » ou « test » ne doit pas les bloquer
 mkdir "$WORK/phony"
 cp "$ROOT/Makefile" "$WORK/phony/Makefile"
-touch "$WORK/phony/qa" "$WORK/phony/test" "$WORK/phony/cr"
+touch "$WORK/phony/qa" "$WORK/phony/test" "$WORK/phony/cr" "$WORK/phony/behat" "$WORK/phony/test-db"
 phony() { make -n --no-print-directory -C "$WORK/phony" DOCKER_COMPOSE=fake-compose "$@" 2> "$WORK/stderr" | tr -d '\r' | tr '\n' '|'; }
 check "make -n qa malgré un fichier « qa »" "fake-compose $ECS|fake-compose $STAN|fake-compose $UNIT|" "$(phony qa)"
 check "make -n test malgré un fichier « test »" "fake-compose $UNIT|" "$(phony test)"
 check "make -n cr malgré un fichier « cr »" "fake-compose $WARMUP|" "$(phony cr)"
+check "make -n test-db malgré un fichier « test-db »" "oui" "$(contains "$(phony test-db)" "schema:update")"
+check "make -n behat malgré un fichier « behat »" "oui" "$(contains "$(phony behat)" "vendor/bin/behat")"
 
 # 6. Les commandes du Makefile sont celles de scripts/formation/qa.sh (pas de dérive entre les deux)
 QA_SH="$(grep -E '^vendor/bin/' "$ROOT/scripts/formation/qa.sh" | tr -d '\r' | tr '\n' '|')"

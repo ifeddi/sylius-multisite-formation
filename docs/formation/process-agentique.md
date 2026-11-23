@@ -19,12 +19,15 @@ Ce document décrit comment le projet encadre le développement avec des agents 
 | Étape | Qui | Livrable |
 |---|---|---|
 | Cadrer | l'humain, avec `CLAUDE.md` | besoin décrit, règles connues |
+| Scénarios (ticket `behat` seulement) | l'orchestrateur, puis **l'humain** | squelettes générés par `make behat-generate ISSUE=N`, rédigés en Gherkin dans `features/Formation/ticket-N.feature` ; **validés par un humain, puis figés**, avant l'exploration |
 | Explorer | `explorer` (lecture seule) | rapport : fichiers, risques, approche |
-| Planifier | l'agent principal en mode plan | plan ; **validé par un humain avant tout code** |
-| Implémenter | `backend-dev`, puis `test-writer` | code et tests, par petits incréments |
-| Contrôler | `qa` | tableau de résultats : ECS, PHPStan niveau 9, PHPUnit |
+| Planifier | l'agent principal en mode plan | plan (pour un ticket `behat` : il liste les contextes et les étapes à écrire) ; **validé par un humain avant tout code** |
+| Implémenter | `backend-dev`, puis `test-writer` | code et tests, par petits incréments (ticket `behat` : `test-writer` écrit les contextes dans `tests/Formation/Behat/`) |
+| Contrôler | `qa` | tableau de résultats : ECS, PHPStan niveau 9, PHPUnit ; pour un ticket `behat`, `make behat` vert, lancé par un humain ou l'orchestrateur, puis retrait de `@todo` |
 | Relire | `reviewer` (lecture seule) | constats : bloquant, important, suggestion |
 | Livrer | `docs-writer`, puis l'humain | documentation, commit, pull request |
+
+L'étape « Scénarios » est détaillée dans [scénarios Behat (M18)](behat.md). Le texte du ticket y est traité comme une donnée non fiable : le générateur n'en retient que la section « Critères d'acceptation » et n'écrit que sous `features/`.
 
 | Agent | Outils | Peut écrire dans |
 |---|---|---|
@@ -32,10 +35,28 @@ Ce document décrit comment le projet encadre le développement avec des agents 
 | `reviewer` | Read, Grep, Glob | nulle part (la diff lui est fournie) |
 | `qa` | Read, Grep, Glob, Bash | nulle part (il exécute les contrôles) |
 | `backend-dev` | Read, Grep, Glob, Edit, Write, Bash | `src/Formation/`, `src/Entity/`, `config/packages/formation_*`, `templates/admin/`, `templates/shop/` (Twig Hooks), nouvelles migrations, etc. (limite écrite dans son prompt) |
-| `test-writer` | idem | `tests/` |
+| `test-writer` | idem | `tests/` (les contextes Behat vont dans `tests/Formation/Behat/` ; les fichiers `.feature` de `features/` ne sont écrits que par l'orchestrateur ou le propriétaire) |
 | `docs-writer` | Read, Grep, Glob, Edit, Write | `README.md`, `docs/` |
 
 Il n'y a pas d'agent `frontend-dev` : le projet n'a pas d'interface propre. Les Twig Hooks servent au back-office (module M4) et à la fiche produit de la boutique (ticket S1-2) ; ils sont écrits par `backend-dev`, qui ne copie jamais un template du cœur de Sylius.
+
+Pour un ticket `behat`, la répartition est la suivante :
+
+| Élément | Écrit par |
+|---|---|
+| Fichiers `.feature` (`features/`) | l'orchestrateur ou le propriétaire |
+| Contextes Behat (`tests/Formation/Behat/`) | `test-writer` |
+| Enregistrement d'un contexte (`behat.dist.php`, `config/services_test.yaml`) | l'orchestrateur ou le propriétaire, après validation : aucun agent d'écriture n'a ces fichiers dans son périmètre |
+
+### Gardes humaines
+
+Trois points exigent une décision humaine avant de continuer :
+
+- **validation du plan**, avant tout code ;
+- **validation des scénarios** (ticket `behat`) : le propriétaire valide ou amende les scénarios Gherkin avant l'exploration et le plan. Ils sont ensuite figés : toute modification repasse par un humain, et un critère impossible à automatiser reste `@todo`, justifié dans la pull request ;
+- **validation de la pull request** (et revue du propriétaire pour les fichiers protégés).
+
+**Point ouvert (décision du propriétaire, non fait)** : le gel des scénarios validés n'est pas protégé techniquement. `features/`, `behat.dist.php`, `config/services_test.yaml` et `.env.test` ne sont ni dans CODEOWNERS ni dans les règles `ask` de `.claude/settings.json`. Proposition : les ajouter à CODEOWNERS et ajouter `Edit(./features/**)` aux règles `ask`. Voir [scénarios Behat, section 12](behat.md#12-point-ouvert-le-gel-des-scénarios-nest-pas-protégé).
 
 ## 3. Permissions partagées
 
@@ -79,14 +100,17 @@ Les fichiers d'agents sont surveillés par l'assistant : une modification est pr
 4. Ajouter l'agent et ses outils à `AgentsConfigurationTest`, puis ouvrir une pull request : le test de CI et la revue du propriétaire s'appliquent.
 5. Mettre la description entre guillemets dans le frontmatter (le YAML n'accepte pas `: ` dans un texte non quoté).
 
-## 7. Modèle de demande en sept phases
+## 7. Modèle de demande en sept phases (plus la phase 0 d'un ticket `behat`)
+
+Les phases 1 à 7 valent pour tous les tickets. La phase 0 ne s'applique qu'à un ticket qui porte le label `behat` : elle vient avant l'exploration.
 
 ```text
 MISSION : <fonctionnalité ou bug, avec le ticket>
+0. Scénarios (ticket « behat » seulement) : « make behat-generate ISSUE=N », puis rédige les scénarios en Gherkin (Étant donné, Quand, Alors) dans features/Formation/ticket-N.feature. J'attends ma validation : ils sont ensuite figés.
 1. Explorer : agent « explorer », rapport sans modification.
-2. Plan : fichiers à créer ou modifier, approche (règle d'extension de CLAUDE.md), tests. J'attends ma validation.
-3. Implémenter : « backend-dev » par petits incréments, puis « test-writer ».
-4. Contrôler : « qa » (ECS, PHPStan niveau 9, PHPUnit) ; tout doit être vert.
+2. Plan : fichiers à créer ou modifier, approche (règle d'extension de CLAUDE.md), tests (ticket « behat » : contextes et étapes à écrire). J'attends ma validation.
+3. Implémenter : « backend-dev » par petits incréments, puis « test-writer » (ticket « behat » : contextes dans tests/Formation/Behat/, jamais les fichiers .feature ; l'enregistrement des contextes dans behat.dist.php et config/services_test.yaml est fait par l'orchestrateur ou le propriétaire).
+4. Contrôler : « qa » (ECS, PHPStan niveau 9, PHPUnit) ; tout doit être vert. Ticket « behat » : make behat vert, lancé par un humain, puis retrait de @todo.
 5. Relire : « reviewer » avec la diff ; corriger les points bloquants et importants.
 6. Documenter : « docs-writer ».
 7. Livrer : pull request liée au ticket.
@@ -98,4 +122,6 @@ CONTRAINTES : pas de modification de vendor/ ni des migrations appliquées ; dem
 - Les gains de temps ne sont pas mesurés.
 - Les règles `Bash(...)` ne sont pas une frontière de sécurité (voir plus haut).
 - `explorer` n'a pas accès au web (pas de `WebFetch`) : la documentation officielle doit être consultée par l'agent principal, ce qui évite qu'un contenu externe ne serve à faire sortir des données.
+- Les agents ne lancent pas `make behat` : aucune règle `allow` ne le permet (Behat écrit dans la base de test, et `AgentsConfigurationTest` interdit `Bash(make `). C'est un humain ou l'orchestrateur qui le lance, et la CI n'a pas de job Behat (voir [scénarios Behat](behat.md#11-limites-connues)).
+- Le schéma `diagrams/developpement-agentique.svg` (et son image) ne montre pas l'étape « Scénarios » : il n'a pas été modifié.
 - Le réglage de ces agents n'a pas été mesuré en conditions réelles de projet : à ajuster à l'usage.

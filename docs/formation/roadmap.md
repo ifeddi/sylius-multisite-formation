@@ -15,7 +15,7 @@ Cette roadmap fait évoluer les sites e-commerce du projet avec de nouvelles fon
 |---|---|
 | Tickets | Issues du dépôt, un jalon par sprint (**Sprint 1**, **Sprint 2**) |
 | Tableau | Projet GitHub « Roadmap Sylius multi-sites » du propriétaire (privé) : Status, Sprint, Estimation, Nature |
-| Labels | `sprint-1`, `sprint-2`, `tech`, `process`, `agentique`, `stretch`, `fichiers-protégés`, `taille-S`, `taille-M`, `taille-L` |
+| Labels | `sprint-1`, `sprint-2`, `tech`, `process`, `agentique`, `stretch`, `fichiers-protégés`, `taille-S`, `taille-M`, `taille-L`, `behat` (ticket qui demande des scénarios Behat, voir [behat.md](behat.md) ; l'existence du label sur le dépôt est non vérifiée) |
 | Modèles | `.github/ISSUE_TEMPLATE/` (ticket, bug) et `.github/PULL_REQUEST_TEMPLATE.md` : le formulaire de ticket n'applique ni label, ni jalon, ni projet, à renseigner à la main |
 
 ## Sprint 1 : socle reproductible et premières fonctionnalités
@@ -31,7 +31,7 @@ Du lundi 23 novembre au vendredi 4 décembre 2026. Charge estimée : **7,5 jours
 | [#14](https://github.com/ifeddi/sylius-multisite-formation/issues/14) S1-5 | Valider le guide « Simuler un ticket » sur une machine vierge | M | 1 | Documentation | S1-1, S1-4 | non |
 | [#15](https://github.com/ifeddi/sylius-multisite-formation/issues/15) S1-6 | Livraison offerte au-dessus d'un seuil, par channel (**stretch**) | M | 1 | Fonctionnalité | | non |
 
-**S1-2 est réalisé** : code, tests et documentation sont écrits (numéro de pull request à ajouter une fois connu). Il reste « protégé » parce qu'il a élargi le périmètre de l'agent `backend-dev` à `templates/shop/` (Twig Hooks uniquement), donc modifié des fichiers de `.claude/` et [process-agentique.md](process-agentique.md). Détails, décisions et vérification manuelle : [Simuler un ticket, section 9](simuler-un-ticket.md#9-ticket-guidé-afficher-lorigine-du-produit-s1-2).
+**S1-2 est réalisé** : code, tests et documentation sont écrits (pull request [#27](https://github.com/ifeddi/sylius-multisite-formation/pull/27)). Il reste « protégé » parce qu'il a élargi le périmètre de l'agent `backend-dev` à `templates/shop/` (Twig Hooks uniquement), donc modifié des fichiers de `.claude/` et [process-agentique.md](process-agentique.md). Détails, décisions et vérification manuelle : [Simuler un ticket, section 9](simuler-un-ticket.md#9-ticket-guidé-afficher-lorigine-du-produit-s1-2).
 
 Ordre recommandé : S1-1, S1-2, S1-3, S1-4, S1-5 (en dernier, pour documenter le flux final), puis S1-6 s'il reste de la capacité.
 
@@ -58,8 +58,11 @@ Tickets hors des deux sprints : ils ne sont pas comptés dans les charges ci-des
 | Ticket | Titre | Taille | Charge (j) | Nature | Dépend de | Protégé |
 |---|---|---|---|---|---|---|
 | [#25](https://github.com/ifeddi/sylius-multisite-formation/issues/25) B-1 | Synchroniser les clients et les commandes payées vers Salesforce, de façon asynchrone (Messenger, RabbitMQ) | L | 3 | Fonctionnalité | | oui |
+| [#28](https://github.com/ifeddi/sylius-multisite-formation/issues/28) B-2 | Générer des scénarios Behat depuis un ticket et les exécuter, avec l'étape « Scénarios » dans le process agentique | L | 3 | Technique | | oui |
 
-Documentation : [Synchronisation vers Salesforce](salesforce.md) (module M17). Le code est écrit et testé sans réseau, mais **jamais exécuté contre Salesforce** : aucune organisation de test n'est disponible.
+Documentation de B-2 : [Scénarios Behat générés depuis un ticket](behat.md) (module M18). Pas de job Behat en CI : les scénarios se lancent à la main avec `make behat`.
+
+Documentation de B-1 : [Synchronisation vers Salesforce](salesforce.md) (module M17). Le code est écrit et testé sans réseau, mais **jamais exécuté contre Salesforce** : aucune organisation de test n'est disponible.
 
 **Recoupement avec S2-3 ([#18](https://github.com/ifeddi/sylius-multisite-formation/issues/18))** : B-1 crée un service `worker` (dans `compose.override.dist.yml`) qui consomme le transport `salesforce`. S2-3 se réduit donc aux transports Doctrine de Sylius (files `main` et `catalog_promotion_removal`, aujourd'hui consommées à la main) : le `worker` existant est à réutiliser ou à étendre, sans en créer un second sur le même transport.
 

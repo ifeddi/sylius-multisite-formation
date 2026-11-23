@@ -2,12 +2,14 @@
 
 declare(strict_types=1);
 
+use App\Tests\Formation\Behat\Context\ProductOriginContext;
 use Behat\Config\Config;
 use Behat\Config\Extension;
 use Behat\Config\Filter\TagFilter;
 use Behat\Config\Formatter\PrettyFormatter;
 use Behat\Config\GherkinOptions;
 use Behat\Config\Profile;
+use Behat\Config\Suite;
 use Behat\Config\TesterOptions;
 use Behat\MinkExtension\ServiceContainer\MinkExtension;
 use DMore\ChromeExtension\Behat\ServiceContainer\ChromeExtension;
@@ -23,6 +25,37 @@ return (new Config())
     ->import('vendor/sylius/sylius/src/Sylius/Behat/Resources/config/suites.php')
     ->withProfile(
         (new Profile('default'))
+        // Suite du projet (ticket #28) : les scénarios de features/Formation, sur la session Mink « symfony » (sans navigateur).
+        // Les squelettes générés par formation:behat:generate sont étiquetés @todo : le filtre ci-dessous les ignore tant que leurs étapes ne sont pas écrites.
+        ->withSuite(
+            (new Suite('formation'))
+            ->withPaths('features/Formation')
+            ->withContexts(
+                'sylius.behat.context.hook.bad_gateway',
+                'sylius.behat.context.hook.doctrine_orm',
+                'sylius.behat.context.hook.session',
+            )
+            ->withContexts(
+                'sylius.behat.context.setup.channel',
+                'sylius.behat.context.setup.currency',
+                'sylius.behat.context.setup.locale',
+                'sylius.behat.context.setup.product',
+                'sylius.behat.context.setup.shipping_category',
+                'sylius.behat.context.setup.taxation',
+            )
+            ->withContexts(
+                'sylius.behat.context.transform.channel',
+                'sylius.behat.context.transform.currency',
+                'sylius.behat.context.transform.lexical',
+                'sylius.behat.context.transform.locale',
+                'sylius.behat.context.transform.product',
+                'sylius.behat.context.transform.shared_storage',
+            )
+            ->withContexts(
+                'sylius.behat.context.ui.shop.product',
+                ProductOriginContext::class,
+            ),
+        )
         ->withFormatter(new PrettyFormatter(paths: false, verbose: true, snippets: false))
         // CLI is excluded as it registers an error handler that mutes fatal errors
         ->withGherkinOptions((new GherkinOptions())->withFilter(new TagFilter('~@todo&&~@cli')))

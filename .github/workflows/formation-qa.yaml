@@ -1,6 +1,7 @@
 # Formation M11 / M13 : pipeline de qualité du code de la formation.
 # Étapes : validité (composer, YAML, conteneur) -> qualité (ECS, PHPStan) -> tests (PHPUnit) -> sécurité (composer audit).
-# Pas de Behat ni de test avec base de données : aucun n'existe dans ce dépôt pour le code de la formation.
+# Pas de job Behat ni de test avec base de données ici : les tests PHPUnit n'ont pas de base ; Behat (base sylius_test) se lance à la main avec make behat.
+# Les tests shell des cibles make et de behat-generate.sh tournent ici avec de faux docker compose et gh.
 name: Formation QA
 
 on:
@@ -51,8 +52,11 @@ jobs:
             -   name: Test du script console.sh (faux docker compose)
                 run: bash tests/Formation/Scripts/console-test.sh
 
-            -   name: Test des cibles make qa et make test (faux docker compose)
+            -   name: Test des cibles make (qa, test, cr, test-db, behat, behat-generate ; faux docker compose)
                 run: bash tests/Formation/Scripts/make-targets-test.sh
+
+            -   name: Test du script behat-generate.sh (fausses gh et docker compose)
+                run: bash tests/Formation/Scripts/behat-generate-test.sh
 
             -   name: ECS
                 run: vendor/bin/ecs check src tests
