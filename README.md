@@ -62,6 +62,7 @@ La boucle enseignée : cadrer, explorer en lecture seule, planifier (plan valid�
 | Jeu de données multi-sites (fixtures `formation_multisite`) | `config/packages/formation_m14_multisite_fixtures.yaml` |
 | Données et correctifs de données, anonymisation, dump/restauration | [`docs/formation/donnees-et-hotfix.md`](docs/formation/donnees-et-hotfix.md), `scripts/formation/` |
 | Principes SOLID appliqués à Sylius | [`docs/formation/solid.md`](docs/formation/solid.md) |
+| Synchronisation asynchrone des clients et des commandes payées vers Salesforce (Messenger, RabbitMQ ; désactivée par défaut, jamais exécutée contre Salesforce) | [`docs/formation/salesforce.md`](docs/formation/salesforce.md), `src/Formation/Module17Salesforce/` |
 | Consignes pour l'assistant IA du projet | [`CLAUDE.md`](CLAUDE.md) |
 | Roadmap (2 sprints), guide « Simuler un ticket » et process agentique | [`docs/formation/roadmap.md`](docs/formation/roadmap.md), [`docs/formation/simuler-un-ticket.md`](docs/formation/simuler-un-ticket.md), [`docs/formation/process-agentique.md`](docs/formation/process-agentique.md) |
 | Schémas : process de formation, architecture, développement agentique, CI/CD (PNG et SVG) | [`docs/formation/diagrams/`](docs/formation/diagrams/) |
@@ -69,7 +70,7 @@ La boucle enseignée : cadrer, explorer en lecture seule, planifier (plan valid�
 ## Démarrage rapide (développement local, Docker)
 
 ```bash
-make up                                                          # démarre PHP, Nginx, MySQL, Node
+make up                                                          # démarre PHP, Nginx, MySQL, MailHog, RabbitMQ, worker, Node
 make console ARGS='sylius:fixtures:load formation_multisite'     # développement uniquement : vide la base
 make console ARGS='formation:sites:list'
 ```

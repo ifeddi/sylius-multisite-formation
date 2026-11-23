@@ -1,6 +1,11 @@
 services:
     php:
-        image: ghcr.io/sylius/sylius-php:8.3-alpine
+        # Image du projet : l'image publiée de Sylius plus l'extension amqp (voir docker/php/Dockerfile)
+        image: sylius-multisite/php:8.3-amqp
+        build:
+            context: docker/php
+            args:
+                PHP_IMAGE: ghcr.io/sylius/sylius-php:8.3-alpine
     mysql:
         image: mysql:8.4
         platform: linux/amd64
@@ -15,6 +20,19 @@ services:
             - SYS_NICE # prevent "mbind: Operation not permitted" errors
     nginx:
         image: ghcr.io/sylius/sylius-nginx:latest
+    rabbitmq:
+        # Courtier de messages (Messenger) : développement local uniquement
+        image: rabbitmq:4-management-alpine
+        hostname: rabbitmq # le nom du nœud détermine le dossier de données : il doit rester stable
+        healthcheck:
+            test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+            interval: 5s
+            timeout: 10s
+            retries: 12
+        environment:
+            # Le compte « guest » n'est accepté que depuis localhost : un compte de développement est nécessaire
+            RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-sylius}
+            RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-sylius}
     mailhog:
         # do not use in production!
         image: mailhog/mailhog:latest

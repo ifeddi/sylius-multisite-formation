@@ -1,0 +1,35 @@
+# Formation M17 (ticket #25, B-1) : synchronisation Sylius vers Salesforce, asynchrone via Messenger.
+# Les variables SALESFORCE_* sont définies dans .env (valeurs vides ou factices) ; les vraies valeurs
+# vont dans .env.local ou dans l'environnement, jamais dans Git.
+#
+# Cette configuration se FUSIONNE avec celle de Sylius (vendor/sylius/sylius/src/Sylius/Bundle/CoreBundle/
+# Resources/config/app/messenger.yaml) : on n'y redéfinit ni default_bus (sylius.command_bus), ni failure_transport global.
+framework:
+    messenger:
+        transports:
+            salesforce:
+                dsn: '%env(SALESFORCE_MESSENGER_DSN)%'
+                failure_transport: salesforce_failed
+                # Les 5xx et 429 de Salesforce se comptent en minutes : 5 essais espacés de 5 s, 15 s, 45 s, 135 s
+                # puis 405 s (plafond 10 min), à +/- 10 % près, avant le transport d'échec. Cela couvre aussi la course
+                # avec le commit de la transaction englobante (commande ou client pas encore visible).
+                retry_strategy:
+                    max_retries: 5
+                    delay: 5000
+                    multiplier: 3
+                    max_delay: 600000
+                    jitter: 0.1
+            salesforce_failed:
+                dsn: '%env(SALESFORCE_MESSENGER_FAILED_DSN)%'
+        routing:
+            'App\Formation\Module17Salesforce\Message\SyncCustomerToSalesforce': salesforce
+            'App\Formation\Module17Salesforce\Message\SyncOrderToSalesforce': salesforce
+        buses:
+            # Bus dédié, sans le middleware « doctrine_transaction » (celui de sylius.command_bus fait un flush).
+            # Les handlers le ciblent avec #[AsMessageHandler(bus: 'formation.salesforce.bus')] ; les messages
+            # doivent donc être publiés sur CE bus (et non sur le bus par défaut).
+            formation.salesforce.bus: ~
+    cache:
+        pools:
+            # Jeton OAuth2 Salesforce (durée de vie de 25 minutes, définie dans SalesforceTokenProvider).
+            cache.salesforce_token: ~

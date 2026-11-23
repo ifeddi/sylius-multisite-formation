@@ -3,7 +3,7 @@
 Projet `sylius-standard` 2.3.1 avec une instance **multi-sites / multi-marchés** (un channel par site)
 et un module de code par cours de la formation (cours, exercice et correction du [support PowerPoint](Formation_Sylius_3_jours.pptx)).
 
-Autres documents : [données et hotfix](donnees-et-hotfix.md) · [principes SOLID](solid.md) · [ouverture d'un site](ouverture-site.md) · [architecture Docker (DAT)](architecture-docker.md) · [process agentique](process-agentique.md) · [roadmap](roadmap.md) · [simuler un ticket](simuler-un-ticket.md).
+Autres documents : [données et hotfix](donnees-et-hotfix.md) · [principes SOLID](solid.md) · [ouverture d'un site](ouverture-site.md) · [architecture Docker (DAT)](architecture-docker.md) · [process agentique](process-agentique.md) · [roadmap](roadmap.md) · [simuler un ticket](simuler-un-ticket.md) · [synchronisation Salesforce (M17)](salesforce.md).
 
 ![Architecture du projet : Docker, Sylius, code de formation, données et livraison](diagrams/architecture-projet.png)
 
@@ -26,7 +26,7 @@ scripts/formation/init-local.sh --no-fixtures  # base migrée mais vide
 ### Étape par étape
 
 ```bash
-make up                       # conteneurs : php, nginx, mysql, mailhog
+make up                       # conteneurs : php, nginx, mysql, mailhog, rabbitmq, worker (et nodejs, travail ponctuel)
 make php-shell                # shell dans le conteneur PHP : les commandes ci-dessous s'y lancent
                               # (depuis le terminal de l'hôte : make console ARGS="<commande>")
 
@@ -173,6 +173,9 @@ Les commandes `php bin/console` de ce tableau se lancent dans le conteneur (voir
 | M14 | Plateforme multi-sites | `config/packages/formation_m14_multisite_fixtures.yaml`, `src/Formation/Module14MultiSite/`, `docs/formation/ouverture-site.md` (commande `formation:sites:open`) |
 | M16 | Principes SOLID dans Sylius | `docs/formation/solid.md` (erreur et correction par principe, écarts de Sylius, check-list de revue) ; exemples réels dans `src/Formation/` et `tests/Formation/` |
 | M15 | Sécurité (secrets, clés, pipeline) | `scripts/formation/secrets-audit.sh`, `scripts/formation/db-anonymize.sh` + `anonymize.sql`, `.gitignore` (clé de chiffrement, dumps) |
+| M17 | Synchronisation des clients et des commandes payées vers Salesforce, asynchrone (Messenger, RabbitMQ). **Module complémentaire, hors du programme des 3 jours** | `src/Formation/Module17Salesforce/`, `config/packages/formation_m17_salesforce.yaml`, `docs/formation/salesforce.md`, `docker/php/Dockerfile` (extension `amqp`) |
+
+Le module M17 est complémentaire : le programme reste celui des 16 modules ci-dessus. `make qa` et `make test` ne changent pas (ils exécutent aussi les tests du module M17, dans `tests/Formation/Module17Salesforce/`). La fonction est désactivée par défaut et n'a jamais été exécutée contre Salesforce : voir [la documentation du module](salesforce.md).
 
 ## Développement avec l'IA (M12)
 
