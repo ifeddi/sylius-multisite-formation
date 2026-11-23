@@ -32,9 +32,27 @@ if ! command -v "$GH" > /dev/null 2>&1; then
     exit 1
 fi
 
+# Dépôt du ticket : toujours EXPLICITE. Sans -R, gh déduit le dépôt des remotes du dossier courant et peut choisir « upstream »
+# (ici Sylius/Sylius-Standard) : il lirait alors le ticket d'un AUTRE dépôt. GH_REPO=propriétaire/dépôt surcharge ; sinon le remote « origin ».
+REPO="${GH_REPO:-}"
+if [ -z "$REPO" ]; then
+    REPO="$(git remote get-url origin 2> /dev/null || true)"
+    REPO="${REPO#git@github.com:}"
+    REPO="${REPO#ssh://git@github.com/}"
+    REPO="${REPO#https://github.com/}"
+    REPO="${REPO%/}"
+    REPO="${REPO%.git}"
+fi
+# Propriétaire : lettres, chiffres et tirets, sans commencer par un tiret ; dépôt : lettres, chiffres, point, tiret, tiret bas, hors « . » et « .. »
+if ! [[ "$REPO" =~ ^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+$ ]] || [ "${REPO#*/}" = "." ] || [ "${REPO#*/}" = ".." ]; then
+    echo "Dépôt GitHub introuvable : le remote « origin » n'est pas un dépôt github.com. Définir GH_REPO=propriétaire/dépôt." >&2
+    exit 1
+fi
+echo "Ticket #$ISSUE du dépôt $REPO" >&2
+
 DC="${DOCKER_COMPOSE:-docker compose}"
 # Un seul appel à gh : le titre (première ligne) et le corps viennent du même instantané du ticket.
-DATA="$("$GH" issue view "$ISSUE" --json title,body --jq '.title, .body')"
+DATA="$("$GH" issue view "$ISSUE" -R "$REPO" --json title,body --jq '.title, .body')"
 NL=$'\n'
 TITLE="${DATA%%"$NL"*}"
 BODY="${DATA#*"$NL"}"
@@ -42,5 +60,4 @@ BODY="${DATA#*"$NL"}"
 
 # $DC doit se découper en mots (« docker compose ») : pas de guillemets autour. -T : pas de terminal, l'entrée standard porte le texte du ticket.
 # shellcheck disable=SC2086
-printf '%s
-' "$BODY" | $DC exec -T -e XDEBUG_MODE=off php php bin/console formation:behat:generate "$ISSUE" --file=- --title="$TITLE" "$@"
+printf '%s\n' "$BODY" | $DC exec -T -e XDEBUG_MODE=off php php bin/console formation:behat:generate "$ISSUE" --file=- --title="$TITLE" "$@"

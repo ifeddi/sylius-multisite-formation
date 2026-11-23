@@ -70,7 +70,7 @@ La cible appelle `scripts/formation/behat-generate.sh`, qui :
 - lit le **titre** et le **corps** du ticket avec la CLI GitHub, sur le poste, en **un seul appel** à `gh` (`gh issue view N --json title,body`) : le titre et le corps viennent du même instantané du ticket ;
 - les transmet à la commande `formation:behat:generate` dans le conteneur : le corps par l'entrée standard (`--file=-`), le titre en `--title=...`. Le titre n'est jamais interprété par le shell.
 
-Variables configurables : `GH_CLI` (commande `gh`) et `DOCKER_COMPOSE`. Sans `gh`, le script s'arrête avec un message explicite (code 1) : enregistrez le texte du ticket dans un fichier et lancez la commande directement :
+Variables configurables : `GH_CLI` (commande `gh`), `GH_REPO` (`propriétaire/dépôt`) et `DOCKER_COMPOSE`. Le dépôt du ticket est toujours explicite : par défaut celui du remote `origin` (jamais déduit par `gh`, qui peut choisir un remote `upstream` et lire le ticket d'un autre dépôt, ici `Sylius/Sylius-Standard` : défaut constaté puis corrigé le 23 novembre) ; le script annonce « Ticket #N du dépôt … » avant de lire le ticket, et refuse un dépôt qui n'a pas la forme `propriétaire/dépôt` ou un remote `origin` hors de github.com. Sans `gh`, le script s'arrête avec un message explicite (code 1) : enregistrez le texte du ticket dans un fichier et lancez la commande directement :
 
 ```bash
 make console ARGS='formation:behat:generate 28 --file=ticket.md --dry-run'
