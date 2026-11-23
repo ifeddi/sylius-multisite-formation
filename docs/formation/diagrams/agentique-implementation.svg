@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1235" viewBox="0 0 1600 1235" font-family="Segoe UI, Arial, sans-serif">
+<defs><marker id="a-bleu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F4E9C"/></marker><marker id="a-violet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6A1B9A"/></marker><marker id="a-vert" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2E7D32"/></marker><marker id="a-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E65100"/></marker><marker id="a-gris" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#455A64"/></marker><marker id="a-rouge" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C62828"/></marker><marker id="a-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#00695C"/></marker></defs>
+<rect width="1600" height="1235" fill="#FFFFFF"/>
+<text x="30" y="44" font-size="28" font-weight="700" fill="#17365D" text-anchor="start">L'agentique sur ce projet : qui fait quoi, avec quoi, sous quelles règles</text>
+<text x="30" y="72" font-size="16" font-weight="400" fill="#546E7A" text-anchor="start">Les agents travaillent dans un périmètre limité ; l'humain tient trois portes ; la configuration versionnée et la CI empêchent de l'affaiblir</text>
+<text x="30" y="112" font-size="20" font-weight="700" fill="#17365D" text-anchor="start">Du ticket à la fusion</text>
+<rect x="27" y="130" width="142" height="76" rx="10" fill="#E8F0FB" stroke="#1F4E9C" stroke-width="2"/>
+<text x="98.0" y="162" font-size="16" font-weight="700" fill="#1F4E9C" text-anchor="middle">Ticket</text>
+<text x="98.0" y="185" font-size="13" font-weight="400" fill="#263238" text-anchor="middle">formulaire, label</text>
+<rect x="183" y="130" width="142" height="76" rx="10" fill="#E0F2F1" stroke="#00695C" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="254.0" y="162" font-size="16" font-weight="700" fill="#00695C" text-anchor="middle">Scénarios</text>
+<text x="254.0" y="185" font-size="13" font-weight="400" fill="#263238" text-anchor="middle">si label behat</text>
+<circle cx="197" cy="128" r="13" fill="#E65100" stroke="#FFFFFF" stroke-width="2"/>
+<text x="197" y="133" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<path d="M169,168 L183,168" fill="none" stroke="#455A64" stroke-width="2.5" marker-end="url(#a-gris)"/>
+<rect x="339" y="130" width="142" height="76" rx="10" fill="#F3E5F5" stroke="#6A1B9A" stroke-width="2"/>
+<text x="410.0" y="162" font-size="16" font-weight="700" fill="#6A1B9A" text-anchor="middle">Exploration</text>
+<text x="410.0" y="185" font-size="13" font-weight="400" fill="#263238" text-anchor="middle">explorer</text>
+<path d="M325,168 L339,168" fill="none" stroke="#455A64" stroke-width="2.5" marker-end="url(#a-gris)"/>
+<rect x="495" y="130" width="142" height="76" rx="10" fill="#F3E5F5" stroke="#6A1B9A" stroke-width="2"/>
+<text x="566.0" y="162" font-size="16" font-weight="700" fill="#6A1B9A" text-anchor="middle">Plan</text>
+<text x="566.0" y="185" font-size="13" font-weight="400" fill="#263238" text-anchor="middle">agent principal</text>
+<circle cx="509" cy="128" r="13" fill="#E65100" stroke="#FFFFFF" stroke-width="2"/>
+<text x="509" y="133" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<path d="M481,168 L495,168" fill="none" stroke="#455A64" stroke-width="2.5" marker-end="url(#a-gris)"/>
+<rect x="651" y="130" width="142" height="76" rx="10" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+<text x="722.0" y="162" font-size="16" font-weight="700" fill="#2E7D32" text-anchor="middle">Code</text>
+<text x="722.0" y="185" font-size="13" font-weight="400" fill="#263238" text-anchor="middle">backend-dev</text>
+<path d="M637,168 L651,168" fill="none" stroke="#455A64" stroke-width="2.5" marker-end="url(#a-gris)"/>
+<rect x="807" y="130" width="142" height="76" rx="10" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+<text x="878.0" y="162" font-size="16" font-weight="700" fill="#2E7D32" text-anchor="middle">Tests</text>
+<text x="878.0" y="185" font-size="13" font-weight="400" fill="#263238" text-anchor="middle">test-writer</text>
+<path d="M793,168 L807,168" fill="none" stroke="#455A64" stroke-width="2.5" marker-end="url(#a-gris)"/>
+<rect x="963" y="130" width="142" height="76" rx="10" fill="#FFF3E0" stroke="#E65100" stroke-width="2"/>
+<text x="1034.0" y="162" font-size="16" font-weight="700" fill="#E65100" text-anchor="middle">Contrôles</text>
+<text x="1034.0" y="185" font-size="13" font-weight="400" fill="#263238" text-anchor="middle">qa, make behat</text>
+<path d="M949,168 L963,168" fill="none" stroke="#455A64" stroke-width="2.5" marker-end="url(#a-gris)"/>
+<rect x="1119" y="130" width="142" height="76" rx="10" fill="#F3E5F5" stroke="#6A1B9A" stroke-width="2"/>
+<text x="1190.0" y="162" font-size="16" font-weight="700" fill="#6A1B9A" text-anchor="middle">Relecture</text>
+<text x="1190.0" y="185" font-size="13" font-weight="400" fill="#263238" text-anchor="middle">reviewer</text>
+<path d="M1105,168 L1119,168" fill="none" stroke="#455A64" stroke-width="2.5" marker-end="url(#a-gris)"/>
+<rect x="1275" y="130" width="142" height="76" rx="10" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+<text x="1346.0" y="162" font-size="16" font-weight="700" fill="#2E7D32" text-anchor="middle">Livraison</text>
+<text x="1346.0" y="185" font-size="13" font-weight="400" fill="#263238" text-anchor="middle">docs-writer, PR</text>
+<path d="M1261,168 L1275,168" fill="none" stroke="#455A64" stroke-width="2.5" marker-end="url(#a-gris)"/>
+<rect x="1431" y="130" width="142" height="76" rx="10" fill="#ECEFF1" stroke="#455A64" stroke-width="2"/>
+<text x="1502.0" y="162" font-size="16" font-weight="700" fill="#455A64" text-anchor="middle">Fusion</text>
+<text x="1502.0" y="185" font-size="13" font-weight="400" fill="#263238" text-anchor="middle">humain, CI verte</text>
+<circle cx="1445" cy="128" r="13" fill="#E65100" stroke="#FFFFFF" stroke-width="2"/>
+<text x="1445" y="133" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<path d="M1417,168 L1431,168" fill="none" stroke="#455A64" stroke-width="2.5" marker-end="url(#a-gris)"/>
+<path d="M1034,206 L1034,226 L722,226 L722,208" fill="none" stroke="#C62828" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#a-rouge)"/>
+<text x="655" y="246" font-size="13" font-weight="700" fill="#C62828" text-anchor="start">échec ou remarque : retour au code</text>
+<text x="1123" y="246" font-size="13" font-weight="700" fill="#E65100" text-anchor="start">Cercles 1, 2, 3 : portes humaines (colonne de gauche)</text>
+<text x="30" y="282" font-size="20" font-weight="700" fill="#E65100" text-anchor="start">L'humain : le propriétaire</text>
+<text x="390" y="282" font-size="20" font-weight="700" fill="#6A1B9A" text-anchor="start">Les agents : Claude Code</text>
+<text x="1200" y="282" font-size="20" font-weight="700" fill="#1F4E9C" text-anchor="start">L'outillage et l'environnement</text>
+<rect x="30" y="290" width="330" height="112" rx="12" fill="#FFF3E0" stroke="#E65100" stroke-width="2"/>
+<text x="44" y="318" font-size="16" font-weight="700" fill="#E65100" text-anchor="start">Porte 1 · valider les scénarios</text>
+<text x="44" y="344" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Gherkin généré depuis le ticket,</text>
+<text x="44" y="364" font-size="14" font-weight="400" fill="#263238" text-anchor="start">amendé puis figé, avant l'exploration</text>
+<text x="44" y="384" font-size="14" font-weight="400" fill="#263238" text-anchor="start">(ticket behat seulement)</text>
+<rect x="30" y="412" width="330" height="92" rx="12" fill="#FFF3E0" stroke="#E65100" stroke-width="2"/>
+<text x="44" y="440" font-size="16" font-weight="700" fill="#E65100" text-anchor="start">Porte 2 · valider le plan</text>
+<text x="44" y="466" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Aucun code n'est écrit avant</text>
+<text x="44" y="486" font-size="14" font-weight="400" fill="#263238" text-anchor="start">son accord</text>
+<rect x="30" y="514" width="330" height="112" rx="12" fill="#FFF3E0" stroke="#E65100" stroke-width="2"/>
+<text x="44" y="542" font-size="16" font-weight="700" fill="#E65100" text-anchor="start">Porte 3 · relire et fusionner</text>
+<text x="44" y="568" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Relit la diff, fusionne si la CI est verte</text>
+<text x="44" y="588" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Revue du propriétaire exigée sur les</text>
+<text x="44" y="608" font-size="14" font-weight="400" fill="#263238" text-anchor="start">fichiers protégés (CODEOWNERS)</text>
+<rect x="30" y="636" width="330" height="112" rx="12" fill="#E8F0FB" stroke="#1F4E9C" stroke-width="2"/>
+<text x="44" y="664" font-size="16" font-weight="700" fill="#1F4E9C" text-anchor="start">Cadre et configure</text>
+<text x="44" y="690" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Rédige le ticket, CLAUDE.md et les</text>
+<text x="44" y="710" font-size="14" font-weight="400" fill="#263238" text-anchor="start">règles ; confirme chaque changement</text>
+<text x="44" y="730" font-size="14" font-weight="400" fill="#263238" text-anchor="start">des fichiers protégés (règles ask)</text>
+<rect x="30" y="758" width="330" height="112" rx="12" fill="#E8F0FB" stroke="#1F4E9C" stroke-width="2"/>
+<text x="44" y="786" font-size="16" font-weight="700" fill="#1F4E9C" text-anchor="start">Lance make behat</text>
+<text x="44" y="812" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Les agents ne le lancent pas : il vide</text>
+<text x="44" y="832" font-size="14" font-weight="400" fill="#263238" text-anchor="start">la base de test à chaque scénario.</text>
+<text x="44" y="852" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Un humain ou l'orchestrateur le lance</text>
+<rect x="390" y="290" width="780" height="136" rx="12" fill="#F3E5F5" stroke="#6A1B9A" stroke-width="2"/>
+<text x="404" y="318" font-size="17" font-weight="700" fill="#6A1B9A" text-anchor="start">Orchestrateur : l'agent principal de la session</text>
+<text x="404" y="344" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Lit CLAUDE.md, délègue une étape par sous-agent, lui fournit la diff et le contexte</text>
+<text x="404" y="365" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Écrit les fichiers .feature, lance make behat-generate, prépare le commit et la pull request</text>
+<text x="404" y="386" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Ne valide rien à la place de l'humain</text>
+<text x="404" y="407" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Le texte du ticket est une donnée non fiable : seuls les critères d'acceptation sont retenus</text>
+<rect x="390" y="440" width="250" height="163" rx="12" fill="#F3E5F5" stroke="#6A1B9A" stroke-width="2"/>
+<text x="404" y="468" font-size="17" font-weight="700" fill="#6A1B9A" text-anchor="start">explorer</text>
+<text x="404" y="496" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Read · Grep · Glob</text>
+<text x="404" y="518" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Écrit : nulle part</text>
+<text x="404" y="540" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Pas d'accès au web</text>
+<text x="404" y="562" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Étape : exploration</text>
+<rect x="655" y="440" width="250" height="163" rx="12" fill="#F3E5F5" stroke="#6A1B9A" stroke-width="2"/>
+<text x="669" y="468" font-size="17" font-weight="700" fill="#6A1B9A" text-anchor="start">reviewer</text>
+<text x="669" y="496" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Read · Grep · Glob</text>
+<text x="669" y="518" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Écrit : nulle part</text>
+<text x="669" y="540" font-size="14" font-weight="400" fill="#263238" text-anchor="start">La diff lui est fournie</text>
+<text x="669" y="562" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Étape : relecture</text>
+<rect x="920" y="440" width="250" height="163" rx="12" fill="#FFF3E0" stroke="#E65100" stroke-width="2"/>
+<text x="934" y="468" font-size="17" font-weight="700" fill="#E65100" text-anchor="start">qa</text>
+<text x="934" y="496" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Read · Grep · Glob · Bash</text>
+<text x="934" y="518" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Écrit : nulle part</text>
+<text x="934" y="540" font-size="14" font-weight="400" fill="#263238" text-anchor="start">ECS, PHPStan 9, PHPUnit</text>
+<text x="934" y="562" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Étape : contrôles</text>
+<rect x="390" y="618" width="250" height="163" rx="12" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+<text x="404" y="646" font-size="17" font-weight="700" fill="#2E7D32" text-anchor="start">backend-dev</text>
+<text x="404" y="674" font-size="14" font-weight="400" fill="#263238" text-anchor="start">+ Edit · Write · Bash</text>
+<text x="404" y="696" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Écrit : src/Formation, src/Entity,</text>
+<text x="404" y="718" font-size="14" font-weight="400" fill="#263238" text-anchor="start">config formation_*, templates,</text>
+<text x="404" y="740" font-size="14" font-weight="400" fill="#263238" text-anchor="start">nouvelles migrations</text>
+<rect x="655" y="618" width="250" height="163" rx="12" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+<text x="669" y="646" font-size="17" font-weight="700" fill="#2E7D32" text-anchor="start">test-writer</text>
+<text x="669" y="674" font-size="14" font-weight="400" fill="#263238" text-anchor="start">+ Edit · Write · Bash</text>
+<text x="669" y="696" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Écrit : tests/ seulement</text>
+<text x="669" y="718" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Contextes Behat : tests/Formation/</text>
+<text x="669" y="740" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Behat ; jamais le code de production</text>
+<rect x="920" y="618" width="250" height="163" rx="12" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+<text x="934" y="646" font-size="17" font-weight="700" fill="#2E7D32" text-anchor="start">docs-writer</text>
+<text x="934" y="674" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Read · Grep · Glob · Edit · Write</text>
+<text x="934" y="696" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Écrit : README.md et docs/</text>
+<text x="934" y="718" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Vérifie que chaque commande et</text>
+<text x="934" y="740" font-size="14" font-weight="400" fill="#263238" text-anchor="start">chaque chemin cité existent</text>
+<rect x="390" y="796" width="780" height="74" rx="12" fill="#ECEFF1" stroke="#455A64" stroke-width="2"/>
+<text x="404" y="824" font-size="15" font-weight="700" fill="#455A64" text-anchor="start">Sous-agents : un contexte propre par étape</text>
+<text x="404" y="848" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Leur rapport revient à l'orchestrateur, qui décide de la suite avec l'humain</text>
+<rect x="1200" y="290" width="370" height="150" rx="12" fill="#E8F0FB" stroke="#1F4E9C" stroke-width="2"/>
+<text x="1214" y="318" font-size="16" font-weight="700" fill="#1F4E9C" text-anchor="start">Makefile et scripts</text>
+<text x="1214" y="344" font-size="14" font-weight="400" fill="#263238" text-anchor="start">make qa · test · cr</text>
+<text x="1214" y="365" font-size="14" font-weight="400" fill="#263238" text-anchor="start">make test-db · behat · behat-generate</text>
+<text x="1214" y="386" font-size="14" font-weight="400" fill="#263238" text-anchor="start">scripts/formation/*.sh</text>
+<text x="1214" y="407" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Tout passe par le conteneur php</text>
+<rect x="1200" y="450" width="370" height="120" rx="12" fill="#E8F0FB" stroke="#1F4E9C" stroke-width="2"/>
+<text x="1214" y="478" font-size="16" font-weight="700" fill="#1F4E9C" text-anchor="start">Docker Compose</text>
+<text x="1214" y="504" font-size="14" font-weight="400" fill="#263238" text-anchor="start">php · mysql · rabbitmq · worker</text>
+<text x="1214" y="525" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Base de dev : sylius_dev</text>
+<text x="1214" y="546" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Base des scénarios : sylius_test</text>
+<rect x="1200" y="580" width="370" height="140" rx="12" fill="#ECEFF1" stroke="#455A64" stroke-width="2"/>
+<text x="1214" y="608" font-size="16" font-weight="700" fill="#455A64" text-anchor="start">GitHub</text>
+<text x="1214" y="634" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Ticket : formulaire, labels, board</text>
+<text x="1214" y="655" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Pull request : modèle de description</text>
+<text x="1214" y="676" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Rulesets : PR et contrôles requis</text>
+<rect x="1200" y="730" width="370" height="140" rx="12" fill="#ECEFF1" stroke="#455A64" stroke-width="2"/>
+<text x="1214" y="758" font-size="16" font-weight="700" fill="#455A64" text-anchor="start">CI : Formation QA et Security</text>
+<text x="1214" y="784" font-size="14" font-weight="400" fill="#263238" text-anchor="start">composer, YAML, ECS, PHPStan, PHPUnit</text>
+<text x="1214" y="805" font-size="14" font-weight="400" fill="#263238" text-anchor="start">gitleaks, composer audit</text>
+<text x="1214" y="826" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Pas de job Behat (limite connue)</text>
+<text x="30" y="905" font-size="20" font-weight="700" fill="#C62828" text-anchor="start">Garde-fous : tout est versionné dans le dépôt</text>
+<rect x="30" y="920" width="245" height="126" rx="12" fill="#FDECEA" stroke="#C62828" stroke-width="2"/>
+<text x="44" y="948" font-size="15" font-weight="700" fill="#C62828" text-anchor="start">CLAUDE.md</text>
+<text x="44" y="972" font-size="13" font-weight="400" fill="#263238" text-anchor="start">Contexte lu à chaque session :</text>
+<text x="44" y="991" font-size="13" font-weight="400" fill="#263238" text-anchor="start">version, commandes, règle</text>
+<text x="44" y="1010" font-size="13" font-weight="400" fill="#263238" text-anchor="start">d'extension, interdits</text>
+<text x="44" y="1029" font-size="13" font-weight="400" fill="#263238" text-anchor="start">Guide : n'empêche rien seul</text>
+<rect x="289" y="920" width="245" height="126" rx="12" fill="#FDECEA" stroke="#C62828" stroke-width="2"/>
+<text x="303" y="948" font-size="15" font-weight="700" fill="#C62828" text-anchor="start">Définitions d'agents</text>
+<text x="303" y="972" font-size="13" font-weight="400" fill="#263238" text-anchor="start">Six agents dans .claude/agents :</text>
+<text x="303" y="991" font-size="13" font-weight="400" fill="#263238" text-anchor="start">outils et périmètre d'écriture</text>
+<text x="303" y="1010" font-size="13" font-weight="400" fill="#263238" text-anchor="start">écrits dans chaque fichier</text>
+<rect x="548" y="920" width="245" height="126" rx="12" fill="#FDECEA" stroke="#C62828" stroke-width="2"/>
+<text x="562" y="948" font-size="15" font-weight="700" fill="#C62828" text-anchor="start">settings.json</text>
+<text x="562" y="972" font-size="13" font-weight="400" fill="#263238" text-anchor="start">deny : secrets, vendor/, force-push</text>
+<text x="562" y="991" font-size="13" font-weight="400" fill="#263238" text-anchor="start">ask : .claude/, .github/, scripts/,</text>
+<text x="562" y="1010" font-size="13" font-weight="400" fill="#263238" text-anchor="start">Makefile, migrations</text>
+<text x="562" y="1029" font-size="13" font-weight="400" fill="#263238" text-anchor="start">allow : lectures et contrôles</text>
+<rect x="807" y="920" width="245" height="126" rx="12" fill="#FDECEA" stroke="#C62828" stroke-width="2"/>
+<text x="821" y="948" font-size="15" font-weight="700" fill="#C62828" text-anchor="start">CODEOWNERS et rulesets</text>
+<text x="821" y="972" font-size="13" font-weight="400" fill="#263238" text-anchor="start">Fichiers sensibles : revue du</text>
+<text x="821" y="991" font-size="13" font-weight="400" fill="#263238" text-anchor="start">propriétaire exigée ; contrôles</text>
+<text x="821" y="1010" font-size="13" font-weight="400" fill="#263238" text-anchor="start">et approbation avant main</text>
+<rect x="1066" y="920" width="245" height="126" rx="12" fill="#FDECEA" stroke="#C62828" stroke-width="2"/>
+<text x="1080" y="948" font-size="15" font-weight="700" fill="#C62828" text-anchor="start">AgentsConfigurationTest</text>
+<text x="1080" y="972" font-size="13" font-weight="400" fill="#263238" text-anchor="start">Test de CI : empêche d'affaiblir</text>
+<text x="1080" y="991" font-size="13" font-weight="400" fill="#263238" text-anchor="start">permissions et agents (pas de</text>
+<text x="1080" y="1010" font-size="13" font-weight="400" fill="#263238" text-anchor="start">Bash(make ) dans allow)</text>
+<rect x="1325" y="920" width="245" height="126" rx="12" fill="#FDECEA" stroke="#C62828" stroke-width="2"/>
+<text x="1339" y="948" font-size="15" font-weight="700" fill="#C62828" text-anchor="start">Garde Behat</text>
+<text x="1339" y="972" font-size="13" font-weight="400" fill="#263238" text-anchor="start">make behat impose APP_ENV=test</text>
+<text x="1339" y="991" font-size="13" font-weight="400" fill="#263238" text-anchor="start">et la base sylius_test ; refus</text>
+<text x="1339" y="1010" font-size="13" font-weight="400" fill="#263238" text-anchor="start">ailleurs (tests/bootstrap.php)</text>
+<rect x="30" y="1070" width="760" height="130" rx="12" fill="#ECEFF1" stroke="#455A64" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="44" y="1098" font-size="16" font-weight="700" fill="#455A64" text-anchor="start">Limites connues</text>
+<text x="44" y="1124" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Gel des scénarios non protégé techniquement (features/ hors CODEOWNERS)</text>
+<text x="44" y="1146" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Règles Bash de settings.json : garde-fou, pas frontière de sécurité</text>
+<text x="44" y="1168" font-size="14" font-weight="400" fill="#263238" text-anchor="start">La CI ne lance pas Behat ; gains de temps non mesurés</text>
+<rect x="820" y="1070" width="750" height="130" rx="12" fill="#ECEFF1" stroke="#455A64" stroke-width="2"/>
+<text x="834" y="1098" font-size="16" font-weight="700" fill="#455A64" text-anchor="start">Comment lire ce schéma</text>
+<text x="834" y="1124" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Orange : portes humaines et contrôles ; violet : agents en lecture seule</text>
+<text x="834" y="1146" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Vert : agents qui écrivent ; vert d'eau pointillé : étape conditionnelle</text>
+<text x="834" y="1168" font-size="14" font-weight="400" fill="#263238" text-anchor="start">Rouge : garde-fous ; flèche rouge pointillée : retour au code</text>
+</svg>

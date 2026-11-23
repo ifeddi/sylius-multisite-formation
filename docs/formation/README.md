@@ -185,7 +185,11 @@ Le module M18 est lui aussi complémentaire. Il ajoute l'étape « Scénarios »
 
 ![Développement agentique : cadrer, explorer, planifier, implémenter, contrôler, relire, livrer](diagrams/developpement-agentique.png)
 
-*Boucle de développement avec des agents, avec validation humaine du plan et de la fusion (source : [`diagrams/developpement-agentique.svg`](diagrams/developpement-agentique.svg)). Les règles données à l'assistant sont dans `CLAUDE.md`.*
+*Boucle de développement avec des agents, avec validation humaine des scénarios (tickets `behat`), du plan et de la fusion (source : [`diagrams/developpement-agentique.svg`](diagrams/developpement-agentique.svg)). Les règles données à l'assistant sont dans `CLAUDE.md`.*
+
+![L'agentique sur ce projet : le flux du ticket à la fusion, l'humain, les agents, l'outillage, les garde-fous et les limites](diagrams/agentique-implementation.png)
+
+*Mise en œuvre de l'agentique sur ce projet : qui fait quoi, avec quels outils et sous quelles règles (source : [`diagrams/agentique-implementation.svg`](diagrams/agentique-implementation.svg)). L'interprétation du schéma est dans le [README du dépôt](../../README.md#comment-lagentique-est-mise-en-œuvre-sur-ce-projet) ; le détail des fichiers et des règles dans le [process agentique](process-agentique.md).*
 
 ## Contrôles
 

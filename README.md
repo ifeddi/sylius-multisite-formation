@@ -45,7 +45,24 @@ Dans ce dépôt : les workflows `Formation QA` (composer, YAML, ECS, PHPStan niv
 
 Module concerné : **M12** Développer avec l'IA (méthode et garde-fous), avec ses compléments : modèles de prompts pour Sylius, garde-fous techniques (permissions et hooks) et gouvernance de l'IA dans l'équipe. Le **fil rouge** du jour 3 se réalise avec l'assistant IA.
 
-La boucle enseignée : cadrer, explorer en lecture seule, planifier (plan validé par un humain), implémenter par petits incréments, contrôler (tests, qualité), faire relire, puis livrer par pull request. Les règles données à l'assistant sont dans [`CLAUDE.md`](CLAUDE.md). Les gains de temps ne sont pas mesurés.
+La boucle enseignée : cadrer, écrire et faire valider les scénarios Behat (tickets étiquetés `behat` seulement), explorer en lecture seule, planifier (plan validé par un humain), implémenter par petits incréments, contrôler (tests, qualité), faire relire, puis livrer par pull request. Les règles données à l'assistant sont dans [`CLAUDE.md`](CLAUDE.md). Les gains de temps ne sont pas mesurés.
+
+#### Comment l'agentique est mise en œuvre sur ce projet
+
+![L'agentique sur ce projet : le flux du ticket à la fusion, l'humain, les agents, l'outillage, les garde-fous et les limites](docs/formation/diagrams/agentique-implementation.png)
+
+*Source modifiable : [`agentique-implementation.svg`](docs/formation/diagrams/agentique-implementation.svg). Détail de chaque fichier et de chaque règle : [process agentique](docs/formation/process-agentique.md).*
+
+**Interprétation, de haut en bas**
+
+- **Le flux (bandeau du haut)** : un ticket GitHub traverse dix étapes. Chaque étape a un responsable et un livrable : les scénarios Gherkin (si le ticket porte le label `behat`), le rapport d'exploration, le plan, le code, les tests, le tableau de contrôles, le rapport de relecture, la pull request. Un échec ou une remarque renvoie au code (flèche rouge). Les trois cercles numérotés sont les **portes humaines**.
+- **Colonne de gauche, l'humain (le propriétaire)** : il tient trois portes. Il valide les scénarios avant que l'on explore, valide le plan avant que l'on écrive du code, puis relit et fusionne la pull request quand la CI est verte. Il confirme aussi chaque changement des fichiers protégés (règles `ask`) et lance `make behat`, car ce passage vide la base de test.
+- **Colonne centrale, les agents** : l'orchestrateur est l'agent principal de la session. Il lit `CLAUDE.md`, confie chaque étape à un sous-agent et garde la main sur ce qui sort du périmètre des agents (les fichiers `.feature`, la pull request). Les six sous-agents ont chacun des **outils et un périmètre d'écriture limités** : trois n'écrivent nulle part (`explorer`, `reviewer`, `qa`), trois écrivent chacun dans une zone distincte (`backend-dev` dans le code, `test-writer` dans `tests/`, `docs-writer` dans la documentation). Le texte d'un ticket est une donnée non fiable : seuls les critères d'acceptation sont retenus.
+- **Colonne de droite, l'outillage** : le `Makefile` et `scripts/formation/` donnent les commandes du process (`make qa`, `make test`, `make behat-generate`, `make behat`) ; Docker Compose fournit un environnement identique pour tous, avec deux bases séparées (développement et scénarios) ; GitHub porte le ticket, la pull request et les rulesets ; la CI rejoue les contrôles sur chaque pull request.
+- **Bandeau des garde-fous** : tout est dans le dépôt, donc revu comme du code. `CLAUDE.md` donne le contexte, les définitions d'agents fixent les outils, `.claude/settings.json` refuse, confirme ou autorise, `CODEOWNERS` et les rulesets exigent la revue du propriétaire sur les fichiers sensibles, `AgentsConfigurationTest` empêche d'affaiblir cette configuration sans que la CI le voie, et la garde Behat interdit de lancer les scénarios sur la base de développement.
+- **Bandeau des limites** : le gel des scénarios validés repose sur la discipline du process (`features/` n'est pas dans `CODEOWNERS`) ; les règles `Bash(...)` sont des garde-fous, pas une frontière de sécurité ; la CI ne lance pas Behat ; les gains de temps ne sont pas mesurés.
+
+**Ce qu'il faut retenir** : l'IA n'a pas plus de droits que n'en donne la configuration, et cette configuration est versionnée, testée et soumise à la revue du propriétaire. L'humain décide aux trois endroits où une erreur coûte le plus (ce qu'on attend, ce qu'on va faire, ce qui entre dans `main`) ; les agents accélèrent le reste, avec des livrables que l'on peut vérifier.
 
 ## Architecture du projet
 
@@ -65,7 +82,7 @@ La boucle enseignée : cadrer, explorer en lecture seule, planifier (plan valid�
 | Synchronisation asynchrone des clients et des commandes payées vers Salesforce (Messenger, RabbitMQ ; désactivée par défaut, jamais exécutée contre Salesforce) | [`docs/formation/salesforce.md`](docs/formation/salesforce.md), `src/Formation/Module17Salesforce/` |
 | Consignes pour l'assistant IA du projet | [`CLAUDE.md`](CLAUDE.md) |
 | Roadmap (2 sprints), guide « Simuler un ticket » et process agentique | [`docs/formation/roadmap.md`](docs/formation/roadmap.md), [`docs/formation/simuler-un-ticket.md`](docs/formation/simuler-un-ticket.md), [`docs/formation/process-agentique.md`](docs/formation/process-agentique.md) |
-| Schémas : process de formation, architecture, développement agentique, CI/CD (PNG et SVG) | [`docs/formation/diagrams/`](docs/formation/diagrams/) |
+| Schémas : process de formation, architecture, développement agentique, implémentation de l'agentique, CI/CD (PNG et SVG) | [`docs/formation/diagrams/`](docs/formation/diagrams/) |
 
 ## Démarrage rapide (développement local, Docker)
 

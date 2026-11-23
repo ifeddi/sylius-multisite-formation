@@ -271,7 +271,6 @@ Pour la refaire : modifier le template, relancer `make behat`, puis restaurer le
 - **Lenteur** : `cache:clear` prend environ 30 secondes à chaque `make behat` sans `NO_CLEAR=1`.
 - **Un seul contexte propre au projet** (origine du produit) : les autres tickets devront écrire les leurs.
 - **Garde centrale** : elle ne reconnaît Behat que par le nom du script (contenant `behat`) ou la constante `BEHAT_BIN_PATH` (voir la section 8).
-- **Diagramme du process** : `docs/formation/diagrams/developpement-agentique.svg` (et son image) ne montre pas l'étape « Scénarios » ; il n'a pas été modifié.
 
 ## 12. Point ouvert, le gel des scénarios n'est pas protégé
 
