@@ -1,7 +1,7 @@
 # Formation M4 : Twig Hooks, sans copier aucun template du cœur de Sylius.
 #
-# Back-office : on injecte le champ « Origine » dans l'onglet « Général » du formulaire produit
-# (création et modification). Les noms de hooks viennent de @SyliusAdmin
+# Back-office : on injecte les champs « Origine » (priorité 50) puis « Fournisseur » (priorité 40, S1-3,
+# ticket #12) dans l'onglet « Général » du formulaire produit (création et modification). Les noms de hooks viennent de @SyliusAdmin
 # (twig_hooks/product/create.yaml et update.yaml).
 #
 # Boutique (S1-2, ticket #11) : on affiche « Origine : pays » sur la fiche produit, dans le hook
@@ -15,11 +15,17 @@ sylius_twig_hooks:
             origin:
                 template: 'admin/product/form/sections/general/origin.html.twig'
                 priority: 50
+            supplier:
+                template: 'admin/product/form/sections/general/supplier.html.twig'
+                priority: 40
 
         'sylius_admin.product.update.content.form.sections.general':
             origin:
                 template: 'admin/product/form/sections/general/origin.html.twig'
                 priority: 50
+            supplier:
+                template: 'admin/product/form/sections/general/supplier.html.twig'
+                priority: 40
 
         'sylius_shop.product.show.content.info.summary':
             origin:

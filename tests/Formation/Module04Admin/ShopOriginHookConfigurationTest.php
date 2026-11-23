@@ -62,16 +62,22 @@ final class ShopOriginHookConfigurationTest extends TestCase
         self::assertFileExists(dirname(__DIR__, 3) . '/templates/' . self::ADMIN_TEMPLATE);
     }
 
-    public function testTheThreeExpectedHooksContainOnlyTheOriginHookable(): void
+    public function testTheThreeExpectedHooksContainOnlyTheExpectedHookables(): void
     {
         $hooks = $this->hooks();
 
-        foreach ([...self::ADMIN_HOOKS, self::SHOP_HOOK] as $name) {
+        // Back-office : l'origine (S1-2) puis le fournisseur (S1-3), dans cet ordre de déclaration.
+        foreach (self::ADMIN_HOOKS as $name) {
             $hookables = $hooks[$name] ?? null;
 
             self::assertIsArray($hookables, sprintf('Le hook « %s » doit être déclaré.', $name));
-            self::assertSame(['origin'], array_keys($hookables), sprintf('Le hook « %s » ne doit contenir que « origin ».', $name));
+            self::assertSame(['origin', 'supplier'], array_keys($hookables), sprintf('Le hook « %s » ne doit contenir que « origin » et « supplier ».', $name));
         }
+
+        // Boutique : inchangée, l'origine seule.
+        $shop = $hooks[self::SHOP_HOOK] ?? null;
+        self::assertIsArray($shop, sprintf('Le hook « %s » doit être déclaré.', self::SHOP_HOOK));
+        self::assertSame(['origin'], array_keys($shop), sprintf('Le hook « %s » ne doit contenir que « origin ».', self::SHOP_HOOK));
     }
 
     /**

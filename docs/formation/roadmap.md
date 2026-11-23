@@ -26,12 +26,14 @@ Du lundi 23 novembre au vendredi 4 décembre 2026. Charge estimée : **7,5 jours
 |---|---|---|---|---|---|---|---|
 | [#10](https://github.com/ifeddi/sylius-multisite-formation/issues/10) S1-1 | Cibles `make qa` et `make test` dans le conteneur | S | 0,5 | Technique | | oui | non |
 | [#11](https://github.com/ifeddi/sylius-multisite-formation/issues/11) S1-2 | Afficher l'origine du produit sur la fiche boutique (**réalisé**) | M | 1 | Fonctionnalité | | oui | oui (après coup) |
-| [#12](https://github.com/ifeddi/sylius-multisite-formation/issues/12) S1-3 | Lier un fournisseur à un produit (relation, colonne, filtre) | M | 2 | Fonctionnalité | | non | oui |
+| [#12](https://github.com/ifeddi/sylius-multisite-formation/issues/12) S1-3 | Lier un fournisseur à un produit (relation, colonne, filtre) (**réalisé**) | M | 2 | Fonctionnalité | | non | oui |
 | [#13](https://github.com/ifeddi/sylius-multisite-formation/issues/13) S1-4 | Environnement de développement reproductible (devcontainer) | L | 3 | Technique | S1-1 | oui | non |
 | [#14](https://github.com/ifeddi/sylius-multisite-formation/issues/14) S1-5 | Valider le guide « Simuler un ticket » sur une machine vierge | M | 1 | Documentation | S1-1, S1-4 | non | non |
 | [#15](https://github.com/ifeddi/sylius-multisite-formation/issues/15) S1-6 | Livraison offerte au-dessus d'un seuil, par channel (**stretch**) | M | 1 | Fonctionnalité | | non | oui |
 
 **S1-2 est réalisé** : code, tests et documentation sont écrits (pull request [#27](https://github.com/ifeddi/sylius-multisite-formation/pull/27)). Il reste « protégé » parce qu'il a élargi le périmètre de l'agent `backend-dev` à `templates/shop/` (Twig Hooks uniquement), donc modifié des fichiers de `.claude/` et [process-agentique.md](process-agentique.md). Détails, décisions et vérification manuelle : [Simuler un ticket, section 9](simuler-un-ticket.md#9-ticket-guidé-afficher-lorigine-du-produit-s1-2).
+
+**S1-3 est réalisé** : un produit peut avoir un fournisseur (champ dans le formulaire produit, colonne et filtre dans la grille des produits de l'administration), avec les scénarios Behat `features/Formation/ticket-12.feature`. Le numéro de pull request n'est pas indiqué ici (à compléter à la fusion). Il n'est pas « protégé » : aucun fichier de `.claude/`, `.github/`, `scripts/` ni `Makefile` n'est concerné. Détails, décisions et limites : [Simuler un ticket, section 10](simuler-un-ticket.md#10-ticket-réalisé-lier-un-fournisseur-à-un-produit-s1-3) ; scénarios et pièges : [Behat](behat.md#retour-dexpérience-du-ticket-s1-3).
 
 Ordre recommandé : S1-1, S1-2, S1-3, S1-4, S1-5 (en dernier, pour documenter le flux final), puis S1-6 s'il reste de la capacité.
 

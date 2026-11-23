@@ -1,7 +1,10 @@
-# Formation S1-2 : traductions de l'interface (domaine « messages »), fichier volontairement PARTIEL.
-# Il ne contient que app.ui.origin et app.ui.product_origin, ajoutés pour la fiche produit de la
-# boutique ; les autres clés retombent sur l'anglais par repli (config/packages/translation.yaml).
+# Formation S1-2 / S1-3 : traductions de l'interface (domaine « messages »), fichier volontairement PARTIEL.
+# Il ne contient que app.ui.origin et app.ui.product_origin (fiche produit de la boutique), ainsi que
+# app.ui.supplier et app.ui.no_supplier (fournisseur du produit, S1-3) ; les autres clés retombent
+# sur l'anglais par repli (config/packages/translation.yaml).
 app:
     ui:
         origin: Herkunft
         product_origin: 'Herkunft: %origin%'
+        supplier: Lieferant
+        no_supplier: Kein Lieferant

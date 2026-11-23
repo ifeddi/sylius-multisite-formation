@@ -1,0 +1,5 @@
+{% if data is not null %}
+    {{ data.name }}
+{% else %}
+    <span class="text-muted">{{ 'app.ui.no_supplier'|trans }}</span>
+{% endif %}

@@ -2,7 +2,7 @@
 
 Ce guide permet de **simuler un ticket de bout en bout sur une machine de développement**, avec le [process agentique](process-agentique.md) du projet. Les tickets sont ceux de la [roadmap](roadmap.md).
 
-> **Statut** : ce guide n'a été écrit et éprouvé que depuis un seul poste (Windows). La boucle complète, de l'exploration à la pull request, a été suivie sur trois tickets : S1-1 (`make qa`), B-1 (synchronisation Salesforce) et S1-2 (origine du produit sur la boutique). Un quatrième ticket, B-2 (scénarios Behat), ajoute l'étape « Scénarios » décrite à la section 5 : cette étape n'a été éprouvée que sur ce ticket et sur S1-2 (scénarios écrits après coup). Il doit encore être validé sur une machine vierge (ticket S1-5) : signalez tout écart avec le modèle de ticket « Bug ».
+> **Statut** : ce guide n'a été écrit et éprouvé que depuis un seul poste (Windows). La boucle complète, de l'exploration à la pull request, a été suivie sur trois tickets : S1-1 (`make qa`), B-1 (synchronisation Salesforce) et S1-2 (origine du produit sur la boutique). Un quatrième ticket, B-2 (scénarios Behat), ajoute l'étape « Scénarios » décrite à la section 5 : cette étape n'a été éprouvée que sur ce ticket, sur S1-2 (scénarios écrits après coup) et sur S1-3 (fournisseur d'un produit, scénarios écrits avant l'implémentation ; section 10). Il doit encore être validé sur une machine vierge (ticket S1-5) : signalez tout écart avec le modèle de ticket « Bug ».
 
 ## 1. Prérequis
 
@@ -42,15 +42,14 @@ Les sites répondent sur `http://localhost` (HQ), `http://fr.sylius.localhost`, 
 - Les tickets sont les issues des jalons **Sprint 1** et **Sprint 2**.
 - Prenez un ticket « prêt » (contexte, objectif, critères d'acceptation, pistes).
 - Le label `stretch` indique un ticket optionnel ; `fichiers-protégés` indique que chaque modification demande une validation humaine (voir plus bas).
-- **Premier essai complet** : prenez un ticket **non protégé**, par exemple S1-3 ([#12](https://github.com/ifeddi/sylius-multisite-formation/issues/12)). Le ticket guidé S1-2 (section 9) est déjà réalisé : son code est dans le dépôt, il se lit et se vérifie, mais ne se refait pas.
-
+- **Premier essai complet** : prenez un ticket **non protégé** et pas encore réalisé, par exemple S1-6 ([#15](https://github.com/ifeddi/sylius-multisite-formation/issues/15), stretch) ou S2-1 ([#16](https://github.com/ifeddi/sylius-multisite-formation/issues/16)). Les tickets guidés S1-2 (section 9) et S1-3 (section 10) sont déjà réalisés : leur code est dans le dépôt, ils se lisent et se vérifient, mais ne se refont pas.
 ## 4. Créer une branche
 
 ```bash
 git switch -c feat/s1-3-fournisseur-produit
 ```
 
-Une branche par ticket, nommée avec le code du ticket. Ne travaillez pas directement sur `main` : selon la configuration du dépôt (ruleset de `main`), les pushes directs sont refusés.
+(Exemple de nom : S1-3 est réalisé, adaptez le nom au ticket choisi.) Une branche par ticket, nommée avec le code du ticket. Ne travaillez pas directement sur `main` : selon la configuration du dépôt (ruleset de `main`), les pushes directs sont refusés.
 
 ## 5. La boucle agentique
 
@@ -140,6 +139,7 @@ bash scripts/formation/init-local.sh --reset
 | Behat : `Unknown database 'sylius_test'` | Lancer `make test-db` (crée la base et le schéma, sans fixtures) |
 | Behat : « Cannot find code for "fr_FR" locale name » | Les étapes de Sylius désignent une langue par son nom : `"French (France)"` |
 | Behat : « An error occurred during rendering the "top_bar" hook » (`TemplateMap`) | Cache `test` non préchauffé : lancer `make behat` sans `NO_CLEAR=1` |
+| Behat : `make behat ARGS='--tags=...'` lance toutes les suites de Sylius (très long) | `ARGS` remplace la suite par défaut : écrire `ARGS='--suite=formation --tags=...'`. Autres pièges (conflit d'étapes, hôte de `base_url`, `--no-interaction`, `make test-db` après un changement de mapping) : [retour d'expérience S1-3](behat.md#retour-dexpérience-du-ticket-s1-3) |
 | `make behat-generate` : « La CLI GitHub (gh) est absente » | Installer `gh`, ou enregistrer le texte du ticket dans un fichier et lancer `make console ARGS='formation:behat:generate N --file=ticket.md'` |
 
 Autres cas : [Dépannage du README de la formation](README.md) et [dépannage Behat](behat.md#10-dépannage). Pour signaler un défaut de ce guide : modèle de ticket « Bug ».
@@ -148,7 +148,7 @@ Autres cas : [Dépannage du README de la formation](README.md) et [dépannage Be
 
 Ticket : [#11](https://github.com/ifeddi/sylius-multisite-formation/issues/11), taille M, **protégé**. Objectif : afficher « Origine : *pays* » sur la fiche produit de la boutique, avec un Twig Hook.
 
-**Ce ticket est réalisé** : son code, ses tests et sa configuration sont dans le dépôt, il n'y a donc rien à refaire. Il reste « protégé » parce qu'il a élargi le périmètre de l'agent `backend-dev` (fichiers de `.claude/` et [process agentique](process-agentique.md)). Cette section sert à lire un ticket terminé : ce que l'exploration devait trouver, les décisions prises et la vérification manuelle. Le premier ticket complet conseillé reste S1-3 (non protégé).
+**Ce ticket est réalisé** : son code, ses tests et sa configuration sont dans le dépôt, il n'y a donc rien à refaire. Il reste « protégé » parce qu'il a élargi le périmètre de l'agent `backend-dev` (fichiers de `.claude/` et [process agentique](process-agentique.md)). Cette section sert à lire un ticket terminé : ce que l'exploration devait trouver, les décisions prises et la vérification manuelle. Un autre ticket terminé, non protégé, est décrit à la section 10 (S1-3).
 
 ### Ce que l'exploration devait trouver
 
@@ -212,7 +212,53 @@ Produit `OLIVE_OIL` (origine `Italie` dans les fixtures).
 - Sur fixtures, la fiche d'`OLIVE_OIL` affiche l'origine deux fois (paragraphe du hook et description courte). Le doublon est connu et n'est pas corrigé.
 - En cas de page lente ou d'erreur après un changement de branche : voir le dépannage (section 8, « Maximum execution time »).
 
-## 10. Ce qui n'existe pas encore
+## 10. Ticket réalisé, lier un fournisseur à un produit (S1-3)
+
+Ticket : [#12](https://github.com/ifeddi/sylius-multisite-formation/issues/12), taille M, non protégé, avec scénarios Behat. Objectif : rattacher un produit à un fournisseur, avec un champ dans le formulaire produit de l'administration, et une colonne et un filtre « Fournisseur » dans la grille des produits.
+
+**Ce ticket est réalisé** : son code, ses tests et ses scénarios Behat sont dans le dépôt (branche `feature/s1-3-fournisseur-produit`). Contrairement à S1-2, c'est un ticket `behat` suivi avec l'étape « Scénarios » **avant** l'exploration (section 5). Cette section sert à lire un ticket terminé.
+
+### Décisions prises
+
+| Décision | Choix | Raison |
+|---|---|---|
+| Relation | `Product.supplier`, `ManyToOne` vers `Supplier`, nullable, `onDelete: SET NULL` (`src/Entity/Product/Product.php`) | Supprimer un fournisseur ne doit pas supprimer ni bloquer ses produits : le lien est simplement effacé |
+| Migration | `migrations/Version20261123183310.php` : colonne `sylius_product.supplier_id`, clé étrangère `ON DELETE SET NULL`, index | Relue et **réduite** à ce changement : `doctrine:migrations:diff` avait aussi généré des modifications sans rapport (plugins Mollie et Refund, table `messenger_messages`) |
+| Liste du champ du formulaire | Tous les fournisseurs, **y compris les désactivés** (`ProductSupplierTypeExtension`) | Sinon, enregistrer un produit lié à un fournisseur désactivé effacerait son lien. Choix « Aucun fournisseur » possible (champ non obligatoire) |
+| Emplacement du champ | Hook Twig sur l'onglet « Général » de la création et de la modification, priorité 40 (l'origine a 50, donc le fournisseur vient après elle), template `templates/admin/product/form/sections/general/supplier.html.twig` | Même modèle que le champ `origin` (module M4), sans copier de template du cœur |
+| Grille des produits | Mutateur `ProductSupplierGridMutator` (`#[AsGridMutator(grid: 'sylius_admin_product')]`) : colonne et filtre ; template `templates/admin/product/grid/field/supplier.html.twig` qui affiche « Aucun fournisseur » si vide | Complète la grille du cœur sans la copier |
+| Colonne **non triable** | Pas de tri sur la colonne | Un tri sur `supplier.name` ferait une jointure interne et masquerait les produits sans fournisseur (explication du code du mutateur) |
+| Traductions | `app.ui.no_supplier` en fr, en et de ; `app.ui.supplier` ajoutée en de | Le fichier allemand reste partiel (repli sur l'anglais pour le reste) |
+| Fixtures | `catalog_suppliers` placée **avant** `catalog_enrichment` ; 19 produits liés ; `DARK_CHOCOLATE` volontairement sans fournisseur (option `supplier` de `ProductEnrichmentFixture`) | La fixture d'enrichissement cherche le fournisseur par son code et échoue s'il n'existe pas encore. Garder un produit sans fournisseur permet de voir « Aucun fournisseur » |
+| API | Le fournisseur n'est **pas exposé** dans l'API | Aucune configuration de sérialisation ajoutée (contrairement à `origin`, module M8) |
+
+### Fichiers du ticket
+
+- `src/Entity/Product/Product.php` : propriété `supplier`, `getSupplier()`, `setSupplier()`.
+- `migrations/Version20261123183310.php`.
+- `src/Formation/Module04Admin/Form/Extension/ProductSupplierTypeExtension.php`, `src/Formation/Module04Admin/Grid/ProductSupplierGridMutator.php`.
+- `config/packages/formation_m04_twig_hooks.yaml` (hooks `supplier`), `templates/admin/product/` (deux templates).
+- `translations/messages.fr.yaml`, `messages.en.yaml`, `messages.de.yaml`.
+- `config/packages/formation_m14_multisite_fixtures.yaml` et `src/Formation/Module07Catalog/Fixture/ProductEnrichmentFixture.php`.
+- Tests PHPUnit : `tests/Formation/Module03Supplier/` (`ProductSupplierTest.php`, `ProductSupplierMigrationTest.php`), `tests/Formation/Module04Admin/` (`ProductSupplierTypeExtensionTest.php`, `ProductSupplierGridMutatorTest.php`, `ProductGridSupplierFieldTemplateTest.php`, `SupplierHookConfigurationTest.php`, `SupplierTranslationsTest.php`) et `tests/Formation/Module07Catalog/` (`ProductEnrichmentFixtureTest.php`, `SupplierFixturesConfigurationTest.php`). À lancer avec `make test`. Le nombre de tests n'est pas relevé ici.
+
+### Scénarios Behat
+
+- `features/Formation/ticket-12.feature` : trois scénarios (colonne « Fournisseur » visible, avec « Aucun fournisseur » pour un produit sans fournisseur ; filtre par fournisseur ; suppression d'un fournisseur qui laisse ses produits en place).
+- `tests/Formation/Behat/Context/SupplierContext.php` : dix étapes, enregistré dans `config/services_test.yaml` et `behat.dist.php` (avec le contexte Sylius `setup.admin_security`).
+- Lancer : `make test-db` (à relancer après un changement de mapping), puis `make behat`. Résultat communiqué par l'orchestrateur : 6 scénarios et 49 étapes verts pour la suite `formation` (avec `ticket-11`) ; non relancé par l'auteur de ce guide.
+- Deux mutations ont fait échouer les scénarios attendus (vérifiées par l'orchestrateur) : retirer le filtre, et remplacer `SET NULL` par une clé étrangère `RESTRICT` dans la base de test.
+- Pièges (conflit d'étapes avec `ui.shop.product`, locale de l'administrateur, hôte de `base_url`, `ARGS`, `--no-interaction`) : [scénarios Behat, retour d'expérience](behat.md#retour-dexpérience-du-ticket-s1-3).
+
+### Limites connues
+
+- Non couvert par les scénarios : la soumission réelle du formulaire produit avec un fournisseur désactivé (`ProductSupplierTypeExtensionTest` vérifie seulement la configuration du champ : pas de `query_builder` qui filtrerait les fournisseurs désactivés).
+- Le chargement complet des fixtures `formation_multisite` n'a **pas été relancé** (il vide la base) : l'ordre `catalog_suppliers` avant `catalog_enrichment` est couvert par des tests de configuration, pas par une exécution.
+- La colonne n'est pas triable (voir les décisions).
+- Vérification manuelle dans le navigateur : non communiquée, à vérifier avant de la déclarer faite.
+- La CI ne lance pas Behat.
+
+## 11. Ce qui n'existe pas encore
 
 - Devcontainer : ticket S1-4.
 - Validation de ce guide sur une machine vierge : ticket S1-5. La boucle complète a été suivie sur trois tickets depuis un seul poste ; elle reste à éprouver sur une autre machine.

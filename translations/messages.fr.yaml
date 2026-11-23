@@ -5,6 +5,7 @@ app:
     ui:
         supplier: Fournisseur
         suppliers: Fournisseurs
+        no_supplier: Aucun fournisseur
         contact_email: E-mail de contact
         origin: Origine
         product_origin: 'Origine : %origin%'
