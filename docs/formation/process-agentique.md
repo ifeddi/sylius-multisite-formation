@@ -16,6 +16,8 @@ Ce document décrit comment le projet encadre le développement avec des agents 
 
 ## 2. La boucle et les agents
 
+Deux schémas accompagnent cette section : la boucle étape par étape ([`diagrams/developpement-agentique.svg`](diagrams/developpement-agentique.svg)) et la vue d'ensemble de la mise en œuvre sur ce projet, avec son interprétation ([`diagrams/agentique-implementation.svg`](diagrams/agentique-implementation.svg), expliqué dans le [README du dépôt](../../README.md#comment-lagentique-est-mise-en-œuvre-sur-ce-projet)).
+
 | Étape | Qui | Livrable |
 |---|---|---|
 | Cadrer | l'humain, avec `CLAUDE.md` | besoin décrit, règles connues |
@@ -123,5 +125,4 @@ CONTRAINTES : pas de modification de vendor/ ni des migrations appliquées ; dem
 - Les règles `Bash(...)` ne sont pas une frontière de sécurité (voir plus haut).
 - `explorer` n'a pas accès au web (pas de `WebFetch`) : la documentation officielle doit être consultée par l'agent principal, ce qui évite qu'un contenu externe ne serve à faire sortir des données.
 - Les agents ne lancent pas `make behat` : aucune règle `allow` ne le permet (Behat écrit dans la base de test, et `AgentsConfigurationTest` interdit `Bash(make `). C'est un humain ou l'orchestrateur qui le lance, et la CI n'a pas de job Behat (voir [scénarios Behat](behat.md#11-limites-connues)).
-- Le schéma `diagrams/developpement-agentique.svg` (et son image) ne montre pas l'étape « Scénarios » : il n'a pas été modifié.
 - Le réglage de ces agents n'a pas été mesuré en conditions réelles de projet : à ajuster à l'usage.
