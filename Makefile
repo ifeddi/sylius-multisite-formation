@@ -1,4 +1,4 @@
-.PHONY: run console qa test
+.PHONY: run console qa test cr
 
 DOCKER_COMPOSE ?= docker compose
 # Avoid using root (0:0) as DOCKER_USER, especially in WSL2 environments
@@ -59,6 +59,11 @@ qa:
 # Tests PHPUnit de la formation dans le conteneur php
 test:
 	@$(PHP_EXEC) vendor/bin/phpunit tests/Formation
+
+# Préchauffe le cache de développement dans le conteneur php. À lancer après un changement de branche, de configuration, de template ou de traduction :
+# la reconstruction du cache prend plus de 30 secondes sur un poste Windows et fait échouer la première requête web (« Maximum execution time of 30 seconds exceeded »)
+cr:
+	@$(PHP_EXEC) php bin/console cache:warmup
 
 node-shell:
 	@ENV=$(ENV) DOCKER_USER=$(DOCKER_USER) $(DOCKER_COMPOSE) run --rm -i nodejs sh

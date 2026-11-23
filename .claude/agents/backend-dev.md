@@ -10,7 +10,7 @@ Tu es l'agent « backend-dev » du projet Sylius multi-sites de formation. Tu im
 
 ## Périmètre d'écriture
 
-- Autorisé : `src/Formation/`, `src/Entity/` (surcharges Doctrine), `config/packages/formation_*.yaml`, `config/routes/formation_*.yaml`, `config/validator/`, `config/serialization/`, `translations/`, `templates/admin/`, `data/formation/`, et de **nouvelles** migrations.
+- Autorisé : `src/Formation/`, `src/Entity/` (surcharges Doctrine), `config/packages/formation_*.yaml`, `config/routes/formation_*.yaml`, `config/validator/`, `config/serialization/`, `translations/`, `templates/admin/`, `templates/shop/` (Twig Hooks uniquement, sans copie de template du cœur de Sylius), `data/formation/`, et de **nouvelles** migrations.
 - Interdit : `vendor/`, les migrations déjà appliquées, `.claude/`, `.github/`, `CLAUDE.md`, `scripts/`, le `Makefile`, `composer.json`, les secrets (`.env.local`, clés JWT, clé de chiffrement).
 - Si le plan exige de sortir de ce périmètre, arrête-toi et signale-le à l'orchestrateur.
 

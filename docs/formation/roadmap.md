@@ -25,11 +25,13 @@ Du lundi 23 novembre au vendredi 4 décembre 2026. Charge estimée : **7,5 jours
 | Ticket | Titre | Taille | Charge (j) | Nature | Dépend de | Protégé |
 |---|---|---|---|---|---|---|
 | [#10](https://github.com/ifeddi/sylius-multisite-formation/issues/10) S1-1 | Cibles `make qa` et `make test` dans le conteneur | S | 0,5 | Technique | | oui |
-| [#11](https://github.com/ifeddi/sylius-multisite-formation/issues/11) S1-2 | Afficher l'origine du produit sur la fiche boutique | M | 1 | Fonctionnalité | | oui |
+| [#11](https://github.com/ifeddi/sylius-multisite-formation/issues/11) S1-2 | Afficher l'origine du produit sur la fiche boutique (**réalisé**) | M | 1 | Fonctionnalité | | oui |
 | [#12](https://github.com/ifeddi/sylius-multisite-formation/issues/12) S1-3 | Lier un fournisseur à un produit (relation, colonne, filtre) | M | 2 | Fonctionnalité | | non |
 | [#13](https://github.com/ifeddi/sylius-multisite-formation/issues/13) S1-4 | Environnement de développement reproductible (devcontainer) | L | 3 | Technique | S1-1 | oui |
 | [#14](https://github.com/ifeddi/sylius-multisite-formation/issues/14) S1-5 | Valider le guide « Simuler un ticket » sur une machine vierge | M | 1 | Documentation | S1-1, S1-4 | non |
 | [#15](https://github.com/ifeddi/sylius-multisite-formation/issues/15) S1-6 | Livraison offerte au-dessus d'un seuil, par channel (**stretch**) | M | 1 | Fonctionnalité | | non |
+
+**S1-2 est réalisé** : code, tests et documentation sont écrits (numéro de pull request à ajouter une fois connu). Il reste « protégé » parce qu'il a élargi le périmètre de l'agent `backend-dev` à `templates/shop/` (Twig Hooks uniquement), donc modifié des fichiers de `.claude/` et [process-agentique.md](process-agentique.md). Détails, décisions et vérification manuelle : [Simuler un ticket, section 9](simuler-un-ticket.md#9-ticket-guidé-afficher-lorigine-du-produit-s1-2).
 
 Ordre recommandé : S1-1, S1-2, S1-3, S1-4, S1-5 (en dernier, pour documenter le flux final), puis S1-6 s'il reste de la capacité.
 
