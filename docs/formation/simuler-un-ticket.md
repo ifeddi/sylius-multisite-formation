@@ -2,7 +2,7 @@
 
 Ce guide permet de **simuler un ticket de bout en bout sur une machine de développement**, avec le [process agentique](process-agentique.md) du projet. Les tickets sont ceux de la [roadmap](roadmap.md).
 
-> **Statut** : ce guide n'a été écrit et éprouvé que depuis un seul poste (Windows). La boucle complète, de l'exploration à la pull request, a été suivie sur trois tickets : S1-1 (`make qa`), B-1 (synchronisation Salesforce) et S1-2 (origine du produit sur la boutique). Il doit encore être validé sur une machine vierge (ticket S1-5) : signalez tout écart avec le modèle de ticket « Bug ».
+> **Statut** : ce guide n'a été écrit et éprouvé que depuis un seul poste (Windows). La boucle complète, de l'exploration à la pull request, a été suivie sur trois tickets : S1-1 (`make qa`), B-1 (synchronisation Salesforce) et S1-2 (origine du produit sur la boutique). Un quatrième ticket, B-2 (scénarios Behat), ajoute l'étape « Scénarios » décrite à la section 5 : cette étape n'a été éprouvée que sur ce ticket et sur S1-2 (scénarios écrits après coup). Il doit encore être validé sur une machine vierge (ticket S1-5) : signalez tout écart avec le modèle de ticket « Bug ».
 
 ## 1. Prérequis
 
@@ -12,7 +12,7 @@ Ce guide permet de **simuler un ticket de bout en bout sur une machine de dével
 | Git | Pour cloner et créer une branche |
 | bash | Git Bash ou WSL sous Windows ; natif sous macOS et Linux |
 | `make` | Absent de Git Bash par défaut : sans lui, utiliser les équivalents `bash scripts/formation/...` indiqués plus bas |
-| GitHub CLI `gh` (facultatif) | Pour lire un ticket (`gh issue view N`) et ouvrir une pull request |
+| GitHub CLI `gh` (facultatif) | Pour lire un ticket (`gh issue view N`), ouvrir une pull request et lancer `make behat-generate` (sans `gh`, enregistrer le texte du ticket dans un fichier et passer `--file`, voir [scénarios Behat](behat.md#4-générer-les-squelettes)) |
 | Un assistant IA capable de lire `.claude/agents/` | Les agents du projet sont dans `.claude/agents/` |
 | Ports 80 et 3306 libres | Un serveur local (XAMPP, MySQL, IIS) qui les occupe empêche le démarrage de nginx et de MySQL |
 
@@ -55,6 +55,17 @@ Une branche par ticket, nommée avec le code du ticket. Ne travaillez pas direct
 ## 5. La boucle agentique
 
 Pour chaque étape, voici une demande type à adapter. Les réponses de l'assistant varient : jugez-les sur leur contenu (fichiers et lignes cités), pas sur leur forme.
+
+**Étape préalable pour un ticket étiqueté `behat` : les scénarios** (orchestrateur, puis validation humaine). Elle vient après la fourniture du ticket et **avant** l'exploration et le plan. Détails et commandes : [scénarios Behat (M18)](behat.md).
+
+- Préparer la base de test une fois : `make test-db`.
+- Générer les squelettes : `make behat-generate ISSUE=N` (un scénario `@todo` par critère d'acceptation, dans `features/Formation/ticket-N.feature`). `ARGS='--dry-run'` affiche sans écrire.
+- « Rédige ces scénarios en Gherkin lisible (Étant donné, Quand, Alors), en réutilisant les étapes existantes de Sylius quand c'est possible. »
+- **Faites valider les scénarios par un humain.** Ils sont ensuite figés : toute modification repasse par un humain.
+- Le plan liste ensuite les contextes et les étapes à écrire. Qui écrit quoi : les fichiers `.feature` par l'orchestrateur ou le propriétaire ; les contextes (`tests/Formation/Behat/`) par `test-writer` ; l'**enregistrement** d'un contexte (`behat.dist.php`, `config/services_test.yaml`) n'est dans le périmètre d'aucun agent d'écriture et revient à l'orchestrateur ou au propriétaire, après validation.
+- À la fin, `make behat` (suite `formation` par défaut ; `ARGS='--suite=...'` pour une autre) doit être vert (lancé par vous : les agents n'ont pas le droit de le lancer), puis on retire `@todo`. Un critère impossible à automatiser reste `@todo` et la pull request le justifie.
+
+Les étapes suivantes s'appliquent à tous les tickets.
 
 1. **Explorer** (agent `explorer`, lecture seule)
    Donnez-lui le texte du ticket : copiez-le dans la conversation, ou lancez `gh issue view N` (l'agent `explorer` n'a ni accès web ni Bash ; le shell est lancé par l'agent principal, avec confirmation).
@@ -124,8 +135,14 @@ bash scripts/formation/init-local.sh --reset
 | Page de la boutique : « Fatal error: Maximum execution time of 30 seconds exceeded in …/vendor/symfony/filesystem/Filesystem.php » | En développement (`debug=true`), le cache est reconstruit pendant la requête web après un changement de configuration, de template ou de traduction, ou après un changement de branche. Sur le poste Windows de l'auteur, ce préchauffage dure environ 34 secondes même avec `XDEBUG_MODE=off`, au-delà des 30 secondes d'une requête web. Préchauffer en ligne de commande (pas de limite de temps) avec `make cr` (équivalent : `docker compose exec -T -e XDEBUG_MODE=off php php bin/console cache:warmup`), puis recharger la page. À refaire après chaque changement de branche ou de configuration. La configuration de la limite de temps n'a pas été étudiée (non vérifié) |
 | Pages de la boutique lentes en développement (environ 5 secondes, cache chaud) | Mesure faite sur le poste Windows de l'auteur (montage de dossier). La variable `XDEBUG_MODE: debug` figure dans l'environnement du conteneur ; son effet sur cette durée n'a pas été mesuré séparément |
 | Sur une fiche produit, l'appel Ajax `/fr_FR/adyen/express-checkout/product-configuration` répond 500 (« Expected an instance of Sylius\Component\Core\Model\PaymentMethodInterface. Got: NULL ») | Bruit connu, sans conséquence sur l'affichage de la page : les fixtures ne créent aucune méthode de paiement Adyen. L'erreur n'est **pas corrigée** ; elle est antérieure au ticket S1-2 (présente dans le journal depuis le 9 novembre) |
+| Behat : « Garde de test : Behat vide toute la base avant chaque scénario ... » (code 1) | La garde de `tests/bootstrap.php` a refusé un lancement hors de l'environnement `test` ou hors de la base `sylius_test`. Utiliser `make behat` : la cible impose les deux (le hook de Sylius vide la base avant chaque scénario) |
+| Behat : « Please make sure the kernel is using "test" environment » | Message de `friends-of-behat/symfony-extension`, qui n'est pas une protection de la base. Behat a été lancé hors de `make behat` : utiliser `make behat` |
+| Behat : `Unknown database 'sylius_test'` | Lancer `make test-db` (crée la base et le schéma, sans fixtures) |
+| Behat : « Cannot find code for "fr_FR" locale name » | Les étapes de Sylius désignent une langue par son nom : `"French (France)"` |
+| Behat : « An error occurred during rendering the "top_bar" hook » (`TemplateMap`) | Cache `test` non préchauffé : lancer `make behat` sans `NO_CLEAR=1` |
+| `make behat-generate` : « La CLI GitHub (gh) est absente » | Installer `gh`, ou enregistrer le texte du ticket dans un fichier et lancer `make console ARGS='formation:behat:generate N --file=ticket.md'` |
 
-Autres cas : [Dépannage du README de la formation](README.md). Pour signaler un défaut de ce guide : modèle de ticket « Bug ».
+Autres cas : [Dépannage du README de la formation](README.md) et [dépannage Behat](behat.md#10-dépannage). Pour signaler un défaut de ce guide : modèle de ticket « Bug ».
 
 ## 9. Ticket guidé, afficher l'origine du produit (S1-2)
 
@@ -158,6 +175,17 @@ Ticket : [#11](https://github.com/ifeddi/sylius-multisite-formation/issues/11), 
 - `translations/messages.fr.yaml`, `messages.en.yaml`, `messages.de.yaml` : libellés `app.ui.origin` et `app.ui.product_origin`.
 - `tests/Formation/Module04Admin/` : `ShopProductOriginTemplateTest.php` (17 tests), `OriginTranslationsTest.php` (8 tests), `ShopOriginHookConfigurationTest.php` (4 tests), soit 29 tests, à lancer avec `make test`.
 
+### Scénarios Behat (ajoutés après coup par le ticket B-2)
+
+S1-2 a été réalisé avant l'étape « Scénarios » : ses scénarios Behat ont été écrits ensuite, à partir de ses critères d'acceptation, pour éprouver cette étape sur un cas réel. Ils ne remplacent pas les tests PHPUnit ci-dessus ni la vérification manuelle ci-dessous.
+
+- `features/Formation/ticket-11.feature` : trois scénarios (« Origine : Italie » affichée sur le site français ; sans origine, la page s'affiche et aucune ligne d'origine n'apparaît ; origine contenant du HTML échappée).
+- `tests/Formation/Behat/Context/ProductOriginContext.php` : les quatre étapes propres au ticket ; suite `formation` dans `behat.dist.php` ; service public dans `config/services_test.yaml`.
+- Lancer : `make test-db` une fois, puis `make behat` (suite `formation` par défaut). Résultat relevé le 23 novembre 2026 : 3 scénarios et 16 étapes verts (non relancé par l'auteur de ce guide), sur la session `symfony` (sans navigateur).
+- Un `|raw` ajouté au template fait échouer le scénario sur l'échappement du HTML ; un template vide fait échouer deux scénarios (vérifié par mutation, template ensuite restauré).
+
+Détails : [scénarios Behat (M18)](behat.md#9-exemple-réel-le-ticket-s1-2).
+
 ### Vérification manuelle (faite sur l'instance locale le 22 et 23 novembre 2026, Sylius 2.3.1)
 
 Produit `OLIVE_OIL` (origine `Italie` dans les fixtures).
@@ -188,3 +216,4 @@ Produit `OLIVE_OIL` (origine `Italie` dans les fixtures).
 
 - Devcontainer : ticket S1-4.
 - Validation de ce guide sur une machine vierge : ticket S1-5. La boucle complète a été suivie sur trois tickets depuis un seul poste ; elle reste à éprouver sur une autre machine.
+- Job Behat en CI : il n'existe pas (il demanderait MySQL, le build des assets et les variables Messenger). Les scénarios se lancent à la main avec `make behat`.

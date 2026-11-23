@@ -62,6 +62,12 @@ body:
     attributes:
       label: Dépendances et risques
   - type: checkboxes
+    id: behat
+    attributes:
+      label: Scénarios Behat
+      options:
+        - label: "Ce ticket demande des scénarios Behat : ajouter le label `behat`. Avant l'exploration et le plan, les squelettes sont générés avec `make behat-generate ISSUE=<numéro>`, rédigés en Gherkin et validés par un humain ; ils sont ensuite vérifiés avec `make behat`."
+  - type: checkboxes
     id: proteges
     attributes:
       label: Fichiers protégés

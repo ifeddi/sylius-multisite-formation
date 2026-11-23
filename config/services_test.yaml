@@ -3,3 +3,12 @@ imports:
 
 sylius_api:
     enabled: true
+
+services:
+    # Contexte Behat du projet (ticket #28) : les contextes Behat se récupèrent par identifiant de service, donc le service doit être public
+    App\Tests\Formation\Behat\Context\ProductOriginContext:
+        public: true
+        arguments:
+            - '@sylius.behat.shared_storage'
+            - '@behat.mink.default_session'
+            - '@sylius.manager.product'
