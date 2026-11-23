@@ -43,7 +43,7 @@ check() { # $1 = description, $2 = attendu, $3 = obtenu
 
 run() { # exécute le script avec la fausse gh en tête du PATH
     rm -f "$WORK/exec.log" "$WORK/stdin.txt" "$WORK/gh.log"
-    PATH="$WORK/bin:$PATH" DOCKER_COMPOSE="$WORK/fake-compose" FAKE_LOG="$WORK/exec.log" FAKE_STDIN="$WORK/stdin.txt" FAKE_GH_LOG="$WORK/gh.log" \
+    PATH="$WORK/bin:$PATH" GH_REPO="${GH_REPO-acme/widgets}" DOCKER_COMPOSE="$WORK/fake-compose" FAKE_LOG="$WORK/exec.log" FAKE_STDIN="$WORK/stdin.txt" FAKE_GH_LOG="$WORK/gh.log" \
         FAKE_TITLE="${FAKE_TITLE-Titre du ticket}" FAKE_BODY="${FAKE_BODY-Corps du ticket}" bash "$SCRIPT" "$@" > "$WORK/stdout" 2> "$WORK/stderr"
 }
 exec_called() { [ -f "$WORK/exec.log" ] && echo présent || echo absent; }
@@ -55,7 +55,8 @@ check "code de retour 0" "0" "$?"
 check "commande du générateur lancée dans le conteneur" "exec -T -e XDEBUG_MODE=off php php bin/console formation:behat:generate 11 --file=- --title=Titre du ticket" "$(joined)"
 check "le titre est un seul argument" "1" "$(grep -c '^--title=Titre du ticket$' "$WORK/exec.log")"
 check "le corps du ticket est transmis par l'entrée standard" "Corps du ticket" "$(cat "$WORK/stdin.txt")"
-check "gh est appelé UNE seule fois (titre et corps du même instantané)" "issue view 11 --json title,body --jq .title, .body" "$(cat "$WORK/gh.log")"
+check "gh est appelé UNE seule fois, sur un dépôt EXPLICITE (titre et corps du même instantané)" "issue view 11 -R acme/widgets --json title,body --jq .title, .body" "$(cat "$WORK/gh.log")"
+check "le dépôt utilisé est annoncé" "Ticket #11 du dépôt acme/widgets" "$(cat "$WORK/stderr")"
 
 # 1b. Corps multiligne, ticket sans corps, zéros de tête, numéro trop long
 FAKE_BODY=$'ligne 1\n\nligne 3 avec "guillemets" et $HOME' run 11
@@ -86,6 +87,39 @@ done
 rm -f "$WORK/exec.log" "$WORK/gh.log"
 PATH="$WORK/bin:$PATH" bash "$SCRIPT" > /dev/null 2> "$WORK/stderr"
 check "sans argument : code de retour 2 et message d'usage" "2:oui" "$?:$(grep -q 'Usage' "$WORK/stderr" && echo oui || echo non)"
+
+# 4b. Dépôt du ticket : jamais déduit par gh (un remote « upstream » ferait lire l'issue d'un AUTRE dépôt). Le script est copié dans un faux dépôt
+#     (il se place à la racine de son dépôt) avec un remote « origin » et un remote « upstream ».
+FAKE_REPO="$WORK/repo"
+mkdir -p "$FAKE_REPO/scripts/formation"
+cp "$SCRIPT" "$FAKE_REPO/scripts/formation/behat-generate.sh"
+git init -q "$FAKE_REPO"
+git -C "$FAKE_REPO" remote add upstream git@github.com:Sylius/Sylius-Standard.git
+run_in_fake_repo() { # $1 = URL du remote origin
+    git -C "$FAKE_REPO" remote remove origin 2> /dev/null
+    git -C "$FAKE_REPO" remote add origin "$1"
+    rm -f "$WORK/exec.log" "$WORK/gh.log"
+    PATH="$WORK/bin:$PATH" DOCKER_COMPOSE="$WORK/fake-compose" FAKE_LOG="$WORK/exec.log" FAKE_STDIN="$WORK/stdin.txt" FAKE_GH_LOG="$WORK/gh.log"         FAKE_TITLE="Titre" FAKE_BODY="Corps" bash "$FAKE_REPO/scripts/formation/behat-generate.sh" 11 > "$WORK/stdout" 2> "$WORK/stderr"
+}
+for url in git@github.com:ifeddi/sylius-multisite-formation.git https://github.com/ifeddi/sylius-multisite-formation.git ssh://git@github.com/ifeddi/sylius-multisite-formation ; do
+    run_in_fake_repo "$url"
+    check "remote origin $url : dépôt déduit de origin, jamais d'upstream" "issue view 11 -R ifeddi/sylius-multisite-formation --json title,body --jq .title, .body" "$(cat "$WORK/gh.log")"
+done
+run_in_fake_repo "https://gitlab.com/acme/widgets.git"
+check "remote origin hors github.com : code de retour 1" "1" "$?"
+check "remote origin hors github.com : gh n'est jamais appelé" "absent" "$([ -f "$WORK/gh.log" ] && echo présent || echo absent)"
+check "remote origin hors github.com : message explicite (GH_REPO)" "oui" "$(grep -q 'GH_REPO' "$WORK/stderr" && echo oui || echo non)"
+git -C "$FAKE_REPO" remote remove origin
+rm -f "$WORK/gh.log"
+PATH="$WORK/bin:$PATH" DOCKER_COMPOSE="$WORK/fake-compose" FAKE_LOG="$WORK/exec.log" FAKE_STDIN="$WORK/stdin.txt" FAKE_GH_LOG="$WORK/gh.log" bash "$FAKE_REPO/scripts/formation/behat-generate.sh" 11 > /dev/null 2> "$WORK/stderr"
+check "aucun remote origin : code de retour 1, gh jamais appelé" "1:absent" "$?:$([ -f "$WORK/gh.log" ] && echo présent || echo absent)"
+for bad in 'a b' 'x;y' 'sansbarre' 'a/b/c' '../x' '$(id)/x'; do
+    GH_REPO="$bad" run 11
+    check "GH_REPO invalide « $bad » : code de retour 1" "1" "$?"
+    check "GH_REPO invalide « $bad » : gh jamais appelé" "absent" "$([ -f "$WORK/gh.log" ] && echo présent || echo absent)"
+done
+GH_REPO="acme/widgets" run 11
+check "GH_REPO explicite : utilisé tel quel" "issue view 11 -R acme/widgets --json title,body --jq .title, .body" "$(cat "$WORK/gh.log")"
 
 # 5. gh absent : message clair, code 1, rien n'est lancé (GH_CLI désigne une commande qui n'existe pas)
 rm -f "$WORK/exec.log"
