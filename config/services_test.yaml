@@ -12,3 +12,16 @@ services:
             - '@sylius.behat.shared_storage'
             - '@behat.mink.default_session'
             - '@sylius.manager.product'
+
+    # Contexte Behat du ticket #12 (S1-3) : fournisseur d'un produit dans la grille de l'administration
+    App\Tests\Formation\Behat\Context\SupplierContext:
+        public: true
+        arguments:
+            - '@sylius.behat.shared_storage'
+            - '@behat.mink.default_session'
+            - '@doctrine.orm.entity_manager'
+            - '@sylius.repository.product'
+            - '@sylius.factory.product'
+            - '@sylius.factory.channel_pricing'
+            - '@sylius.generator.slug'
+            - '@router'

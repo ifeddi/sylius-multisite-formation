@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Formation\Module07Catalog\Fixture;
 
 use App\Entity\Product\Product;
+use App\Entity\Supplier\Supplier;
 use Doctrine\ORM\EntityManagerInterface;
 use Sylius\Bundle\FixturesBundle\Fixture\AbstractFixture;
 use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
@@ -13,9 +14,10 @@ use Symfony\Component\String\Slugger\AsciiSlugger;
 /**
  * Formation M2 / M6 / M7 : complète les produits créés par la fixture « product » du cœur.
  *  - renseigne le champ « origin » (module 2) ;
+ *  - rattache le produit à un fournisseur, si l'option « supplier » (code du fournisseur) est présente (S1-3) ;
  *  - traduit le nom, le slug et les descriptions par langue (modules 6 et 14) : la fixture du cœur
  *    donne le même nom à toutes les langues.
- * À placer après la fixture « product » dans la suite.
+ * À placer après les fixtures « product » et « supplier » dans la suite.
  */
 final class ProductEnrichmentFixture extends AbstractFixture
 {
@@ -34,7 +36,7 @@ final class ProductEnrichmentFixture extends AbstractFixture
         return 'product_enrichment';
     }
 
-    /** @param array{products?: array<string, array{origin: string, names: array<string, string>}>} $options */
+    /** @param array{products?: array<string, array{origin: string, supplier?: string, names: array<string, string>}>} $options */
     public function load(array $options): void
     {
         $repository = $this->entityManager->getRepository(Product::class);
@@ -46,6 +48,15 @@ final class ProductEnrichmentFixture extends AbstractFixture
             }
 
             $product->setOrigin($data['origin']);
+
+            if (isset($data['supplier'])) {
+                $supplier = $this->entityManager->getRepository(Supplier::class)->findOneBy(['code' => $data['supplier']]);
+                if (!$supplier instanceof Supplier) {
+                    throw new \RuntimeException(sprintf('Fournisseur "%s" introuvable pour le produit "%s" : la fixture "supplier" doit précéder "product_enrichment".', $data['supplier'], $code));
+                }
+
+                $product->setSupplier($supplier);
+            }
 
             foreach ($data['names'] as $locale => $name) {
                 $translation = $product->getTranslation($locale);
@@ -74,6 +85,7 @@ final class ProductEnrichmentFixture extends AbstractFixture
                     ->arrayPrototype()
                         ->children()
                             ->scalarNode('origin')->isRequired()->cannotBeEmpty()->end()
+                            ->scalarNode('supplier')->cannotBeEmpty()->end()
                             ->arrayNode('names')
                                 ->useAttributeAsKey('locale')
                                 ->scalarPrototype()->end()

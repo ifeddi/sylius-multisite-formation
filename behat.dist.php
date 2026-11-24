@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Tests\Formation\Behat\Context\ProductOriginContext;
+use App\Tests\Formation\Behat\Context\SupplierContext;
 use Behat\Config\Config;
 use Behat\Config\Extension;
 use Behat\Config\Filter\TagFilter;
@@ -36,6 +37,7 @@ return (new Config())
                 'sylius.behat.context.hook.session',
             )
             ->withContexts(
+                'sylius.behat.context.setup.admin_security',
                 'sylius.behat.context.setup.channel',
                 'sylius.behat.context.setup.currency',
                 'sylius.behat.context.setup.locale',
@@ -54,6 +56,7 @@ return (new Config())
             ->withContexts(
                 'sylius.behat.context.ui.shop.product',
                 ProductOriginContext::class,
+                SupplierContext::class,
             ),
         )
         ->withFormatter(new PrettyFormatter(paths: false, verbose: true, snippets: false))

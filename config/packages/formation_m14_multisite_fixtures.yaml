@@ -514,33 +514,10 @@ sylius_fixtures:
                                 product_attributes: { brand: 'Prairie Foods', organic: false, shelf_life_days: 540 }
                                 images: [{ path: '%kernel.project_dir%/data/formation/images/hot_sauce.png', type: 'main' }]
 
-                # Fixtures personnalisées du projet (src/Formation/Module07Catalog/Fixture) : origine et
-                # traductions des produits (modules 2, 6, 14) puis fournisseurs (modules 3 et 4).
-                catalog_enrichment:
-                    name: product_enrichment
-                    options:
-                        products:
-                            ESPRESSO_BEANS:   { origin: 'Italie',      names: { en_US: 'Espresso Beans', fr_FR: 'Café en grains espresso', de_DE: 'Espresso-Bohnen' } }
-                            FILTER_COFFEE:    { origin: 'Colombie',    names: { en_US: 'Ground Filter Coffee', fr_FR: 'Café moulu pour filtre', de_DE: 'Gemahlener Filterkaffee' } }
-                            DECAF_PODS:       { origin: 'Brésil',      names: { en_US: 'Decaf Coffee Pods', fr_FR: 'Capsules de café décaféiné', de_DE: 'Entkoffeinierte Kaffeekapseln' } }
-                            GREEN_TEA:        { origin: 'Japon',       names: { en_US: 'Green Tea Sencha 200g', fr_FR: 'Thé vert Sencha 200 g', de_DE: 'Grüner Tee Sencha 200 g' } }
-                            BLACK_TEA:        { origin: 'Sri Lanka',   names: { en_US: 'Black Tea Earl Grey 200g', fr_FR: 'Thé noir Earl Grey 200 g', de_DE: 'Schwarzer Tee Earl Grey 200 g' } }
-                            HERBAL_TEA:       { origin: 'France',      names: { en_US: 'Herbal Infusion Verbena', fr_FR: 'Infusion verveine', de_DE: 'Kräutertee Eisenkraut' } }
-                            SPARKLING_WATER:  { origin: 'France',      names: { en_US: 'Sparkling Water 6x1L', fr_FR: 'Eau gazeuse 6x1 L', de_DE: 'Mineralwasser mit Kohlensäure 6x1 L' } }
-                            STILL_WATER:      { origin: 'Allemagne',   names: { en_US: 'Still Water 6x1.5L', fr_FR: 'Eau plate 6x1,5 L', de_DE: 'Stilles Wasser 6x1,5 L' } }
-                            OLIVE_OIL:        { origin: 'Italie',      names: { en_US: 'Extra Virgin Olive Oil 750ml', fr_FR: "Huile d'olive vierge extra 750 ml", de_DE: 'Natives Olivenöl extra 750 ml' } }
-                            SUNFLOWER_OIL:    { origin: 'France',      names: { en_US: 'Sunflower Oil 1L', fr_FR: 'Huile de tournesol 1 L', de_DE: 'Sonnenblumenöl 1 L' } }
-                            RAPESEED_OIL:     { origin: 'Allemagne',   names: { en_US: 'Cold-pressed Rapeseed Oil 500ml', fr_FR: 'Huile de colza pressée à froid 500 ml', de_DE: 'Kaltgepresstes Rapsöl 500 ml' } }
-                            SEA_SALT:         { origin: 'France',      names: { en_US: 'Sea Salt Flakes 250g', fr_FR: 'Fleur de sel 250 g', de_DE: 'Meersalzflocken 250 g' } }
-                            BLACK_PEPPER:     { origin: 'Inde',        names: { en_US: 'Black Peppercorns 100g', fr_FR: 'Poivre noir en grains 100 g', de_DE: 'Schwarze Pfefferkörner 100 g' } }
-                            SMOKED_PAPRIKA:   { origin: 'Espagne',     names: { en_US: 'Smoked Paprika 80g', fr_FR: 'Paprika fumé 80 g', de_DE: 'Geräuchertes Paprikapulver 80 g' } }
-                            MAPLE_SYRUP:      { origin: 'Canada',      names: { en_US: 'Maple Syrup 500ml', fr_FR: "Sirop d'érable 500 ml", de_DE: 'Ahornsirup 500 ml' } }
-                            WILDFLOWER_HONEY: { origin: 'France',      names: { en_US: 'Wildflower Honey 500g', fr_FR: 'Miel de fleurs sauvages 500 g', de_DE: 'Wildblütenhonig 500 g' } }
-                            DARK_CHOCOLATE:   { origin: 'Belgique',    names: { en_US: 'Dark Chocolate 70% 100g', fr_FR: 'Chocolat noir 70 % 100 g', de_DE: 'Zartbitterschokolade 70 % 100 g' } }
-                            HAZELNUT_SPREAD:  { origin: 'Italie',      names: { en_US: 'Hazelnut Spread 400g', fr_FR: 'Pâte à tartiner noisette 400 g', de_DE: 'Haselnussaufstrich 400 g' } }
-                            PEANUT_BUTTER:    { origin: 'États-Unis',  names: { en_US: 'Peanut Butter 340g', fr_FR: 'Beurre de cacahuète 340 g', de_DE: 'Erdnussbutter 340 g' } }
-                            HOT_SAUCE:        { origin: 'États-Unis',  names: { en_US: 'Hot Sauce 150ml', fr_FR: 'Sauce piquante 150 ml', de_DE: 'Scharfe Sauce 150 ml' } }
-
+                # Fixtures personnalisées du projet (src/Formation/Module07Catalog/Fixture) : fournisseurs
+                # (modules 3 et 4), puis origine, fournisseur et traductions des produits (modules 2, 6, 14
+                # et S1-3). Les fournisseurs doivent précéder « catalog_enrichment », qui les rattache aux
+                # produits ; DARK_CHOCOLATE reste volontairement sans fournisseur.
                 catalog_suppliers:
                     name: supplier
                     options:
@@ -551,6 +528,31 @@ sylius_fixtures:
                             -   { code: 'nord_gewuerze', name: 'Nord Gewürze GmbH', contact_email: 'einkauf@nord-gewuerze.example.com' }
                             -   { code: 'prairie_foods', name: 'Prairie Foods Inc.', contact_email: 'sales@prairie-foods.example.com' }
                             -   { code: 'source_claire', name: 'Source Claire', contact_email: 'commandes@source-claire.example.com', enabled: false }
+
+                catalog_enrichment:
+                    name: product_enrichment
+                    options:
+                        products:
+                            ESPRESSO_BEANS:   { origin: 'Italie', supplier: 'maison_aurore', names: { en_US: 'Espresso Beans', fr_FR: 'Café en grains espresso', de_DE: 'Espresso-Bohnen' } }
+                            FILTER_COFFEE:    { origin: 'Colombie', supplier: 'maison_aurore', names: { en_US: 'Ground Filter Coffee', fr_FR: 'Café moulu pour filtre', de_DE: 'Gemahlener Filterkaffee' } }
+                            DECAF_PODS:       { origin: 'Brésil', supplier: 'maison_aurore', names: { en_US: 'Decaf Coffee Pods', fr_FR: 'Capsules de café décaféiné', de_DE: 'Entkoffeinierte Kaffeekapseln' } }
+                            GREEN_TEA:        { origin: 'Japon', supplier: 'jardins_de_the', names: { en_US: 'Green Tea Sencha 200g', fr_FR: 'Thé vert Sencha 200 g', de_DE: 'Grüner Tee Sencha 200 g' } }
+                            BLACK_TEA:        { origin: 'Sri Lanka', supplier: 'jardins_de_the', names: { en_US: 'Black Tea Earl Grey 200g', fr_FR: 'Thé noir Earl Grey 200 g', de_DE: 'Schwarzer Tee Earl Grey 200 g' } }
+                            HERBAL_TEA:       { origin: 'France', supplier: 'jardins_de_the', names: { en_US: 'Herbal Infusion Verbena', fr_FR: 'Infusion verveine', de_DE: 'Kräutertee Eisenkraut' } }
+                            SPARKLING_WATER:  { origin: 'France', supplier: 'source_claire', names: { en_US: 'Sparkling Water 6x1L', fr_FR: 'Eau gazeuse 6x1 L', de_DE: 'Mineralwasser mit Kohlensäure 6x1 L' } }
+                            STILL_WATER:      { origin: 'Allemagne', supplier: 'source_claire', names: { en_US: 'Still Water 6x1.5L', fr_FR: 'Eau plate 6x1,5 L', de_DE: 'Stilles Wasser 6x1,5 L' } }
+                            OLIVE_OIL:        { origin: 'Italie', supplier: 'olio_italia', names: { en_US: 'Extra Virgin Olive Oil 750ml', fr_FR: "Huile d'olive vierge extra 750 ml", de_DE: 'Natives Olivenöl extra 750 ml' } }
+                            SUNFLOWER_OIL:    { origin: 'France', supplier: 'prairie_foods', names: { en_US: 'Sunflower Oil 1L', fr_FR: 'Huile de tournesol 1 L', de_DE: 'Sonnenblumenöl 1 L' } }
+                            RAPESEED_OIL:     { origin: 'Allemagne', supplier: 'nord_gewuerze', names: { en_US: 'Cold-pressed Rapeseed Oil 500ml', fr_FR: 'Huile de colza pressée à froid 500 ml', de_DE: 'Kaltgepresstes Rapsöl 500 ml' } }
+                            SEA_SALT:         { origin: 'France', supplier: 'nord_gewuerze', names: { en_US: 'Sea Salt Flakes 250g', fr_FR: 'Fleur de sel 250 g', de_DE: 'Meersalzflocken 250 g' } }
+                            BLACK_PEPPER:     { origin: 'Inde', supplier: 'nord_gewuerze', names: { en_US: 'Black Peppercorns 100g', fr_FR: 'Poivre noir en grains 100 g', de_DE: 'Schwarze Pfefferkörner 100 g' } }
+                            SMOKED_PAPRIKA:   { origin: 'Espagne', supplier: 'nord_gewuerze', names: { en_US: 'Smoked Paprika 80g', fr_FR: 'Paprika fumé 80 g', de_DE: 'Geräuchertes Paprikapulver 80 g' } }
+                            MAPLE_SYRUP:      { origin: 'Canada', supplier: 'prairie_foods', names: { en_US: 'Maple Syrup 500ml', fr_FR: "Sirop d'érable 500 ml", de_DE: 'Ahornsirup 500 ml' } }
+                            WILDFLOWER_HONEY: { origin: 'France', supplier: 'maison_aurore', names: { en_US: 'Wildflower Honey 500g', fr_FR: 'Miel de fleurs sauvages 500 g', de_DE: 'Wildblütenhonig 500 g' } }
+                            DARK_CHOCOLATE:   { origin: 'Belgique', names: { en_US: 'Dark Chocolate 70% 100g', fr_FR: 'Chocolat noir 70 % 100 g', de_DE: 'Zartbitterschokolade 70 % 100 g' } }
+                            HAZELNUT_SPREAD:  { origin: 'Italie', supplier: 'olio_italia', names: { en_US: 'Hazelnut Spread 400g', fr_FR: 'Pâte à tartiner noisette 400 g', de_DE: 'Haselnussaufstrich 400 g' } }
+                            PEANUT_BUTTER:    { origin: 'États-Unis', supplier: 'prairie_foods', names: { en_US: 'Peanut Butter 340g', fr_FR: 'Beurre de cacahuète 340 g', de_DE: 'Erdnussbutter 340 g' } }
+                            HOT_SAUCE:        { origin: 'États-Unis', supplier: 'prairie_foods', names: { en_US: 'Hot Sauce 150ml', fr_FR: 'Sauce piquante 150 ml', de_DE: 'Scharfe Sauce 150 ml' } }
 
                 # ------------------------------------------------------------------ Promotions (M7)
                 promotion:
