@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Tests\Formation\Behat\Context\MultisiteDatasetContext;
 use App\Tests\Formation\Behat\Context\ProductOriginContext;
 use App\Tests\Formation\Behat\Context\SupplierContext;
 use Behat\Config\Config;
@@ -31,6 +32,8 @@ return (new Config())
         ->withSuite(
             (new Suite('formation'))
             ->withPaths('features/Formation')
+            // Les scénarios @api tournent dans la suite formation_api (voir plus bas)
+            ->withFilter(new TagFilter('~@api'))
             ->withContexts(
                 'sylius.behat.context.hook.bad_gateway',
                 'sylius.behat.context.hook.doctrine_orm',
@@ -57,6 +60,38 @@ return (new Config())
                 'sylius.behat.context.ui.shop.product',
                 ProductOriginContext::class,
                 SupplierContext::class,
+            ),
+        )
+        // Suite du projet pour les scénarios testés par l'API de la boutique (ticket #15) : l'ajout au panier de la boutique
+        // est un composant Live (JavaScript) que la session « symfony » ne sait pas exécuter, et les contextes panier API de
+        // Sylius définissent les mêmes étapes que ses contextes UI : ils ne peuvent pas cohabiter dans la suite « formation ».
+        ->withSuite(
+            (new Suite('formation_api'))
+            ->withPaths('features/Formation')
+            ->withFilter(new TagFilter('@api'))
+            ->withContexts(
+                'sylius.behat.context.hook.doctrine_orm',
+                'sylius.behat.context.hook.guest_cart',
+            )
+            ->withContexts(
+                'sylius.behat.context.setup.channel',
+                'sylius.behat.context.setup.currency',
+                'sylius.behat.context.setup.locale',
+                'sylius.behat.context.setup.product',
+                'sylius.behat.context.setup.shipping',
+                'sylius.behat.context.setup.shipping_category',
+                'sylius.behat.context.setup.shop_api_security',
+            )
+            ->withContexts(
+                'sylius.behat.context.transform.cart',
+                'sylius.behat.context.transform.channel',
+                'sylius.behat.context.transform.lexical',
+                'sylius.behat.context.transform.product',
+                'sylius.behat.context.transform.shared_storage',
+            )
+            ->withContexts(
+                'sylius.behat.context.api.shop.cart',
+                MultisiteDatasetContext::class,
             ),
         )
         ->withFormatter(new PrettyFormatter(paths: false, verbose: true, snippets: false))

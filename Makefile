@@ -75,8 +75,9 @@ BEHAT_ENV = -e APP_ENV=test -e DATABASE_URL=mysql://root@mysql/sylius_test \
 	-e SYLIUS_MESSENGER_TRANSPORT_PAYMENT_REQUEST_DSN=sync:// -e SYLIUS_MESSENGER_TRANSPORT_PAYMENT_REQUEST_FAILED_DSN=sync:// \
 	-e SALESFORCE_ENABLED=0 -e SALESFORCE_MESSENGER_DSN=in-memory:// -e SALESFORCE_MESSENGER_FAILED_DSN=in-memory://
 BEHAT_EXEC = $(DOCKER_COMPOSE) exec -T -e XDEBUG_MODE=off $(BEHAT_ENV) php
-# Sans ARGS, make behat lance la suite du projet (les suites de Sylius sont longues et en partie incompatibles avec Behat 4)
-BEHAT_ARGS = $(if $(ARGS),$(ARGS),--suite=formation)
+# Sans ARGS, make behat lance les deux suites du projet, l'une après l'autre : formation (UI, session symfony) puis formation_api (API de la boutique).
+# Les suites de Sylius sont longues et en partie incompatibles avec Behat 4 : avec ARGS, toujours préciser --suite=...
+BEHAT_SUITES = formation formation_api
 
 # Prépare la base de test sylius_test : création (directement dans MySQL : doctrine:database:create échoue tant que la base n'existe pas) puis schéma seul
 # (pas de fixtures : Behat purge la base avant chaque scénario)
@@ -89,7 +90,8 @@ test-db:
 # besoin (le composant UX LiveComponent lit une table de templates produite au préchauffage). make behat NO_CLEAR=1 saute cette étape.
 behat:
 	@if [ "$(NO_CLEAR)" != "1" ]; then $(BEHAT_EXEC) php bin/console cache:clear; fi
-	@$(BEHAT_EXEC) vendor/bin/behat $(BEHAT_ARGS)
+	@if [ -n "$(ARGS)" ]; then $(BEHAT_EXEC) vendor/bin/behat $(ARGS); \
+	else for suite in $(BEHAT_SUITES); do $(BEHAT_EXEC) vendor/bin/behat --suite=$$suite || exit 1; done; fi
 
 # Génère les squelettes de scénarios Behat d'un ticket GitHub (étape « scénarios » du process agentique, pour les tickets étiquetés behat) :
 # make behat-generate ISSUE=11 ARGS='--dry-run'. Le texte du ticket est lu avec la CLI GitHub (gh, sur le poste) : voir scripts/formation/behat-generate.sh

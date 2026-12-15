@@ -147,9 +147,11 @@ Les éléments du projet :
 
 | Élément | Où | Rôle |
 |---|---|---|
-| Suite `formation` | `behat.dist.php` | Lit `features/Formation`, déclare les contextes (hooks, setup, transform et `ui.shop.product` de Sylius, plus les contextes du projet) |
+| Suite `formation` | `behat.dist.php` | Lit `features/Formation` (hors scénarios `@api`), déclare les contextes (hooks, setup, transform et `ui.shop.product` de Sylius, plus les contextes du projet) |
+| Suite `formation_api` | `behat.dist.php` | Lit `features/Formation` (scénarios `@api` seulement), avec les contextes panier API de Sylius et `MultisiteDatasetContext` (voir plus bas) |
 | Contexte du projet, ticket S1-2 | `tests/Formation/Behat/Context/ProductOriginContext.php` | Les étapes propres à l'origine du produit |
 | Contexte du projet, ticket S1-3 | `tests/Formation/Behat/Context/SupplierContext.php` | Les étapes du fournisseur, de la grille des produits de l'administration et de la suppression d'un fournisseur |
+| Contexte du projet, ticket S1-6 | `tests/Formation/Behat/Context/MultisiteDatasetContext.php` | Reproduit un site du jeu de données multi-sites et sa promotion de livraison offerte (voir plus bas) |
 | Services des contextes | `config/services_test.yaml` | Enregistre chaque contexte en service **public** (Behat récupère les contextes par identifiant de service) avec ses arguments |
 | Session Mink | `behat.dist.php` | `default_session: symfony` : le noyau Symfony répond directement (BrowserKit), sans navigateur ni Chrome |
 
@@ -197,20 +199,45 @@ Les contextes de Sylius sont dans `vendor/sylius/sylius/src/Sylius/Behat/Context
 
 Les libellés de colonne et de cellule sont en français : le scénario attend « Fournisseur » et « Aucun fournisseur » (voir les pièges ci-dessous).
 
+**`MultisiteDatasetContext` (ticket S1-6)** : 2 étapes, lues dans `config/packages/formation_m14_multisite_fixtures.yaml` par `MultisiteDatasetReader` (le test porte donc sur la configuration livrée, pas sur une promotion recréée à la main).
+
+| Étape | Rôle |
+|---|---|
+| `the store operates on the :code site of the multisite dataset` | Crée le channel du jeu de données (`HQ`, `SITE_FR`, `SITE_DE`, `SITE_US`) avec sa devise, ses langues et sa zone de taxe |
+| `the free shipping promotion of the multisite dataset applies to this channel` | Crée la promotion `free_shipping_*` du channel courant, à partir des options du YAML |
+
+Le contexte ajoute `en_US` aux langues du channel de test, car les pages Behat de Sylius s'ouvrent en `en_US` : cet écart ne vaut que pour les tests.
+
+### La suite `formation_api` (scénarios `@api`)
+
+Étiquetez un scénario `@api` quand il ajoute un produit au panier de la boutique. Dans Sylius 2, cet ajout est un composant Live (JavaScript) que la session Mink `symfony` n'exécute pas : le `POST` est refusé (405). Les contextes panier **API** de Sylius (`sylius.behat.context.api.shop.cart`) passent par l'API de la boutique, mais définissent les mêmes phrases d'étapes que les contextes **UI** : les deux ne peuvent pas cohabiter dans une suite. Le projet a donc deux suites, déclarées dans `behat.dist.php` : `formation` (filtre `~@api`) et `formation_api` (filtre `@api`).
+
+```bash
+make behat ARGS='--suite=formation_api'   # seulement les scénarios @api
+```
+
+`make behat` sans `ARGS` lance les deux. `--tags` s'ajoutant au filtre de la suite, un scénario `@api` ne se lance jamais avec `--suite=formation`.
+
+Deux écueils vus sur le ticket S1-6 :
+
+- **Composant Live.** Un scénario de panier écrit pour la suite `formation` échoue sur un `POST` refusé (405) : l'étiqueter `@api` et utiliser les étapes du contexte API.
+- **« for free » en dollars.** L'étape `my cart shipping should be for free` attend « $0.00 » en dur (`vendor/sylius/sylius/src/Sylius/Behat/Context/Ui/Shop/CartContext.php`, lignes 161 à 165). Pour un channel en euros, écrire `my cart shipping total should be "€0.00"`.
+
 ## 7. Lancer Behat
 
 ```bash
-make behat                                          # suite « formation » (défaut)
+make behat                                          # les deux suites du projet : formation, puis formation_api (défaut)
 make behat ARGS='--suite=formation --no-colors'
 make behat NO_CLEAR=1                               # sans vider le cache
 make behat ARGS='--suite=ui_viewing_products'       # une suite de Sylius
-make behat ARGS='--suite=formation --tags=@ticket-12'  # un seul ticket
+make behat ARGS='--suite=formation --tags=@ticket-12'  # un seul ticket (@ticket-15 : --suite=formation_api)
+make behat ARGS='--suite=formation_api'            # les scénarios @api (ticket S1-6)
 make behat ARGS='--suite=formation --dry-run --no-interaction'  # étapes indéfinies sans question
 ```
 
-- Sans `ARGS`, la cible lance la suite `formation` (variable `BEHAT_ARGS` du `Makefile`) : les suites de Sylius sont longues et en partie incompatibles avec Behat 4. Avec `ARGS`, la valeur **remplace** ce défaut et est transmise telle quelle à `vendor/bin/behat`. **Écrivez donc toujours `--suite=formation` dans `ARGS`** : `make behat ARGS='--tags=@ticket-12'` lancerait toutes les suites de Sylius, ce qui est très long.
+- Sans `ARGS`, la cible lance les deux suites du projet l'une après l'autre, `formation` puis `formation_api` (variable `BEHAT_SUITES` du `Makefile`, qui s'arrête à la première suite en échec) : les suites de Sylius sont longues et en partie incompatibles avec Behat 4. Avec `ARGS`, la valeur **remplace** ce défaut et est transmise telle quelle à `vendor/bin/behat`. **Écrivez donc toujours `--suite=...` dans `ARGS`** (`formation` ou `formation_api`) : `make behat ARGS='--tags=@ticket-12'` lancerait toutes les suites de Sylius, ce qui est très long.
 - Un `--dry-run` qui rencontre des étapes indéfinies pose une question interactive (proposition de squelettes) : ajoutez `--no-interaction`.
-- `--tags=@ticket-12` cible un ticket (le fichier porte l'étiquette `@ticket-<N>`).
+- `--tags=@ticket-12` cible un ticket (le fichier porte l'étiquette `@ticket-<N>`). Sur la ligne de commande, `--tags` **s'ajoute** au filtre de la suite au lieu de le remplacer (constat de l'orchestrateur) : `--suite=formation --tags=@ticket-15` donne « No scenarios », car les scénarios `@api` n'appartiennent pas à la suite `formation`.
 - Après un changement de **mapping Doctrine** (nouvelle colonne, nouvelle relation), relancez `make test-db` : `doctrine:schema:update --force` met alors à jour le schéma de `sylius_test`, et le cache doit être à jour (ne pas utiliser `NO_CLEAR=1` pour ce lancement).
 - Par défaut, la cible vide **et préchauffe** d'abord le cache `test` (`cache:clear`, environ 30 secondes). En test, `APP_DEBUG=0` : le cache ne se renouvelle pas tout seul, et sans préchauffage les pages de la boutique échouent (voir le dépannage). `NO_CLEAR=1` saute cette étape, utile quand ni le code, ni la configuration, ni les templates n'ont changé.
 - Résultat communiqué par l'orchestrateur après le ticket S1-3 : 6 scénarios et 49 étapes verts avec `make behat` (suite `formation`, qui couvre `ticket-11` et `ticket-12`). Avant S1-3, le relevé était de 3 scénarios et 16 étapes (la durée de 7 secondes à cache chaud avait été mesurée avant l'ajout d'une étape de S1-2 et n'a pas été remesurée). Je n'ai pas relancé la commande moi-même : le résultat est **non vérifié par moi**.
@@ -297,7 +324,7 @@ Pièges rencontrés en écrivant `SupplierContext`. Chacun est un constat de l'o
 - **Hôte des pages.** Les pages sont visitées avec l'hôte du `base_url` de Mink (`http://127.0.0.1:8080`, voir `behat.dist.php`). Avec un autre hôte, le cookie de connexion n'est pas envoyé et la page de connexion est renvoyée.
 - **Suppression par l'interface.** Le scénario soumet le formulaire de suppression de la ligne (méthode DELETE, jeton CSRF), en BrowserKit, sans JavaScript.
 - **Schéma de test.** Après un changement de mapping, relancer `make test-db`.
-- **`ARGS` remplace la suite par défaut.** Toujours écrire `--suite=formation` (section 7).
+- **`ARGS` remplace les suites par défaut.** Toujours écrire `--suite=formation` ou `--suite=formation_api` (section 7).
 - **Étapes indéfinies.** Un `--dry-run` pose une question interactive : ajouter `--no-interaction`.
 
 Ce que ces scénarios **ne couvrent pas** : la soumission réelle du formulaire produit avec un fournisseur désactivé, et le chargement complet des fixtures `formation_multisite` (jamais relancé : il vide la base). La CI ne lance pas Behat.
@@ -319,7 +346,10 @@ Ce que ces scénarios **ne couvrent pas** : la soumission réelle du formulaire 
 | Une page d'administration renvoie la page de connexion (étape de navigation en échec) | L'hôte de la requête n'est pas celui du `base_url` de Mink (`http://127.0.0.1:8080`) : le cookie de connexion n'est pas envoyé |
 | L'en-tête « Fournisseur » est introuvable, « Supplier » s'affiche | L'administrateur de test est en `en_US` : passer sa locale en `fr_FR` (étape `I want to browse products`) |
 | Une colonne ou une table manque dans `sylius_test` après un changement de mapping | Relancer `make test-db`, puis `make behat` sans `NO_CLEAR=1` |
-| `make behat ARGS='--tags=...'` lance toutes les suites de Sylius | `ARGS` remplace la suite par défaut : écrire `ARGS='--suite=formation --tags=...'` |
+| `make behat ARGS='--tags=...'` lance toutes les suites de Sylius | `ARGS` remplace les suites par défaut : écrire `ARGS='--suite=formation --tags=...'` (ou `--suite=formation_api`) |
+| `--suite=formation --tags=@ticket-15` : « No scenarios » | Les scénarios `@api` sont exclus de la suite `formation` et `--tags` s'ajoute au filtre de la suite : utiliser `--suite=formation_api` (section 6) |
+| `POST` refusé (405) à l'ajout au panier de la boutique | Le panier de la boutique est un composant Live (JavaScript) que la session `symfony` n'exécute pas : étiqueter le scénario `@api` (section 6) |
+| `my cart shipping should be for free` échoue avec un panier en euros | L'étape attend « $0.00 » en dur : écrire `my cart shipping total should be "€0.00"` (section 6) |
 | Un `--dry-run` s'arrête sur une question (étapes indéfinies) | Ajouter `--no-interaction` |
 
 ## 11. Limites connues
@@ -328,11 +358,11 @@ Ce que ces scénarios **ne couvrent pas** : la soumission réelle du formulaire 
 - **Pas de job Behat en CI** : il demanderait MySQL, le build des assets et les variables Messenger. Le workflow `.github/workflows/formation-qa.yaml` dit « Pas de job Behat » ; il exécute seulement les tests shell `tests/Formation/Scripts/make-targets-test.sh` (réglages de `make behat` et `make test-db`) et `tests/Formation/Scripts/behat-generate-test.sh` (script de génération), ainsi que les tests PHPUnit du générateur. Les scénarios ne sont donc lancés qu'à la main.
 - **Compatibilité Behat 4 et étapes de Sylius 2.3.1** : certaines définitions d'étapes de Sylius, écrites pour Behat 3, sont refusées par Behat 4. Sur la suite `ui_viewing_products` en `--dry-run`, 30 scénarios sur 124 échouent dès l'analyse (mesure de l'orchestrateur). Les étapes utilisées par le projet ne sont pas touchées, mais le réemploi des scénarios de Sylius est limité.
 - **Extension Mink en version alpha** (`3.0.0-ALPHA.1`) : à surveiller à chaque mise à jour.
-- **Session `symfony` seulement** : pas de JavaScript, pas de navigateur. Les scénarios qui en ont besoin (session `panther` ou `chromedriver`, déclarées dans `behat.dist.php`) ne sont pas essayés ici.
+- **Session `symfony` seulement** (suites `formation` et `formation_api`) : pas de JavaScript, pas de navigateur. Ce qui exige du JavaScript passe par l'API de la boutique (suite `formation_api`, section 6). Les scénarios qui en ont besoin (session `panther` ou `chromedriver`, déclarées dans `behat.dist.php`) ne sont pas essayés ici.
 - **Le générateur ne produit pas d'étapes exécutables** : seulement des squelettes `TODO`.
 - **Liens symboliques** : le refus des liens qui sortent du projet n'est testé que dans le conteneur Linux.
 - **Lenteur** : `cache:clear` prend environ 30 secondes à chaque `make behat` sans `NO_CLEAR=1`.
-- **Deux contextes propres au projet** (origine du produit, fournisseur) : les autres tickets devront écrire les leurs. `SupplierContext` redéfinit des étapes d'administration des produits que Sylius fournit déjà (son contexte n'est pas chargé, voir section 6) : il faut les maintenir à la main.
+- **Trois contextes propres au projet** (origine du produit, fournisseur, jeu de données multi-sites) : les autres tickets devront écrire les leurs. `SupplierContext` redéfinit des étapes d'administration des produits que Sylius fournit déjà (son contexte n'est pas chargé, voir section 6) : il faut les maintenir à la main.
 - **Non couvert par les scénarios de S1-3** : la soumission réelle du formulaire produit avec un fournisseur désactivé ; le chargement complet des fixtures `formation_multisite` (il vide la base : jamais relancé).
 - **Libellés français en dur** : `SupplierContext` attend « Fournisseur » et « Aucun fournisseur » et force la locale `fr_FR` de l'administrateur.
 - **Garde centrale** : elle ne reconnaît Behat que par le nom du script (contenant `behat`) ou la constante `BEHAT_BIN_PATH` (voir la section 8).
@@ -366,16 +396,18 @@ Les tests PHPUnit du générateur n'utilisent ni réseau ni base de données : `
 | `src/Formation/Module18Behat/Feature/FeatureWriter.php` | Écrit le fichier (idempotence, `--force`, `--dry-run`, garde sur le dossier de sortie) |
 | `src/Formation/Module18Behat/Feature/WriteResult.php`, `WriteStatus.php`, `FeatureWriteException.php` | Résultat et erreurs d'écriture |
 | `scripts/formation/behat-generate.sh` | Lit le ticket avec `gh` et appelle la commande dans le conteneur |
-| `Makefile` | Cibles `test-db`, `behat`, `behat-generate`, variables `BEHAT_ENV` et `BEHAT_ARGS` |
-| `behat.dist.php` | Suite `formation`, filtre `~@todo&&~@cli`, option `bootstrap` (`tests/bootstrap.php`) |
+| `Makefile` | Cibles `test-db`, `behat`, `behat-generate`, variables `BEHAT_ENV` et `BEHAT_SUITES` (défaut : `formation formation_api`) |
+| `behat.dist.php` | Suites `formation` (filtre `~@api`) et `formation_api` (filtre `@api`), filtre global `~@todo&&~@cli`, option `bootstrap` (`tests/bootstrap.php`) |
 | `tests/bootstrap.php` | Charge l'environnement puis appelle la garde centrale avant tout démarrage du noyau |
 | `tests/Formation/Behat/Guard/TestDatabaseGuard.php` | Garde centrale : refuse Behat hors `test` et hors `sylius_test` |
 | `tests/Formation/Behat/Guard/TestDatabaseGuardTest.php`, `BootstrapGuardTest.php` | Tests de la garde |
-| `config/services_test.yaml` | Services publics `ProductOriginContext` et `SupplierContext` |
+| `config/services_test.yaml` | Services publics `ProductOriginContext`, `SupplierContext` et `MultisiteDatasetContext` |
 | `tests/Formation/Behat/Context/ProductOriginContext.php` | Étapes du ticket S1-2 |
 | `tests/Formation/Behat/Context/SupplierContext.php` | Étapes du ticket S1-3 (10 étapes) |
+| `tests/Formation/Behat/Context/MultisiteDatasetContext.php`, `tests/Formation/Behat/MultisiteDatasetReader.php` | Étapes du ticket S1-6 (2 étapes) et lecteur du YAML des fixtures |
 | `features/Formation/ticket-11.feature` | Scénarios du ticket S1-2 |
 | `features/Formation/ticket-12.feature` | Scénarios du ticket S1-3 (3 scénarios) |
+| `features/Formation/ticket-15.feature` | Scénarios du ticket S1-6 (3 scénarios, étiquetés `@api`) |
 | `tests/Formation/Module18Behat/` | Tests PHPUnit du générateur (parseur, rendu, écriture, commande, fidélité au vrai analyseur Gherkin, `VersionedFeaturesTest` sur les `.feature` versionnés) |
 | `tests/Formation/Scripts/behat-generate-test.sh` | Test du script avec de fausses commandes `gh` et `docker compose` |
 | `tests/Formation/Scripts/make-targets-test.sh` | Vérifie les réglages de `make behat` et `make test-db`, dont l'absence de `sylius_dev` |

@@ -62,7 +62,7 @@ Pour chaque étape, voici une demande type à adapter. Les réponses de l'assist
 - « Rédige ces scénarios en Gherkin lisible (Étant donné, Quand, Alors), en réutilisant les étapes existantes de Sylius quand c'est possible. »
 - **Faites valider les scénarios par un humain.** Ils sont ensuite figés : toute modification repasse par un humain.
 - Le plan liste ensuite les contextes et les étapes à écrire. Qui écrit quoi : les fichiers `.feature` par l'orchestrateur ou le propriétaire ; les contextes (`tests/Formation/Behat/`) par `test-writer` ; l'**enregistrement** d'un contexte (`behat.dist.php`, `config/services_test.yaml`) n'est dans le périmètre d'aucun agent d'écriture et revient à l'orchestrateur ou au propriétaire, après validation.
-- À la fin, `make behat` (suite `formation` par défaut ; `ARGS='--suite=...'` pour une autre) doit être vert (lancé par vous : les agents n'ont pas le droit de le lancer), puis on retire `@todo`. Un critère impossible à automatiser reste `@todo` et la pull request le justifie.
+- À la fin, `make behat` (sans `ARGS` : suites `formation` puis `formation_api` ; avec `ARGS`, toujours `--suite=...`, et `--suite=formation_api` pour les scénarios `@api`) doit être vert (lancé par vous : les agents n'ont pas le droit de le lancer), puis on retire `@todo`. Un critère impossible à automatiser reste `@todo` et la pull request le justifie.
 
 Les étapes suivantes s'appliquent à tous les tickets.
 
@@ -139,7 +139,7 @@ bash scripts/formation/init-local.sh --reset
 | Behat : `Unknown database 'sylius_test'` | Lancer `make test-db` (crée la base et le schéma, sans fixtures) |
 | Behat : « Cannot find code for "fr_FR" locale name » | Les étapes de Sylius désignent une langue par son nom : `"French (France)"` |
 | Behat : « An error occurred during rendering the "top_bar" hook » (`TemplateMap`) | Cache `test` non préchauffé : lancer `make behat` sans `NO_CLEAR=1` |
-| Behat : `make behat ARGS='--tags=...'` lance toutes les suites de Sylius (très long) | `ARGS` remplace la suite par défaut : écrire `ARGS='--suite=formation --tags=...'`. Autres pièges (conflit d'étapes, hôte de `base_url`, `--no-interaction`, `make test-db` après un changement de mapping) : [retour d'expérience S1-3](behat.md#retour-dexpérience-du-ticket-s1-3) |
+| Behat : `make behat ARGS='--tags=...'` lance toutes les suites de Sylius (très long) | `ARGS` remplace les suites par défaut : écrire `ARGS='--suite=formation --tags=...'` ; les scénarios `@api` exigent `--suite=formation_api`. Autres pièges (conflit d'étapes, hôte de `base_url`, `--no-interaction`, `make test-db` après un changement de mapping) : [retour d'expérience S1-3](behat.md#retour-dexpérience-du-ticket-s1-3) |
 | `make behat-generate` : « La CLI GitHub (gh) est absente » | Installer `gh`, ou enregistrer le texte du ticket dans un fichier et lancer `make console ARGS='formation:behat:generate N --file=ticket.md'` |
 
 Autres cas : [Dépannage du README de la formation](README.md) et [dépannage Behat](behat.md#10-dépannage). Pour signaler un défaut de ce guide : modèle de ticket « Bug ».
@@ -181,7 +181,7 @@ S1-2 a été réalisé avant l'étape « Scénarios » : ses scénarios Behat on
 
 - `features/Formation/ticket-11.feature` : trois scénarios (« Origine : Italie » affichée sur le site français ; sans origine, la page s'affiche et aucune ligne d'origine n'apparaît ; origine contenant du HTML échappée).
 - `tests/Formation/Behat/Context/ProductOriginContext.php` : les quatre étapes propres au ticket ; suite `formation` dans `behat.dist.php` ; service public dans `config/services_test.yaml`.
-- Lancer : `make test-db` une fois, puis `make behat` (suite `formation` par défaut). Résultat relevé le 23 novembre 2026 : 3 scénarios et 16 étapes verts (non relancé par l'auteur de ce guide), sur la session `symfony` (sans navigateur).
+- Lancer : `make test-db` une fois, puis `make behat` (suites `formation` puis `formation_api` par défaut ; seule `formation` contient ces scénarios). Résultat relevé le 23 novembre 2026 : 3 scénarios et 16 étapes verts (non relancé par l'auteur de ce guide), sur la session `symfony` (sans navigateur).
 - Un `|raw` ajouté au template fait échouer le scénario sur l'échappement du HTML ; un template vide fait échouer deux scénarios (vérifié par mutation, template ensuite restauré).
 
 Détails : [scénarios Behat (M18)](behat.md#9-exemple-réel-le-ticket-s1-2).
@@ -258,7 +258,26 @@ Ticket : [#12](https://github.com/ifeddi/sylius-multisite-formation/issues/12), 
 - Vérification manuelle dans le navigateur : non communiquée, à vérifier avant de la déclarer faite.
 - La CI ne lance pas Behat.
 
-## 11. Ce qui n'existe pas encore
+## 11. Ticket réalisé, livraison offerte au-dessus d'un seuil (S1-6)
+
+Ticket : [#15](https://github.com/ifeddi/sylius-multisite-formation/issues/15), taille M, stretch, avec scénarios Behat. Objectif : la livraison est offerte au-dessus d'un seuil propre à chaque channel (HQ 75 EUR, France 60 EUR, Allemagne 80 EUR ; les États-Unis gardent 75 USD). Promotions `free_shipping_hq`, `free_shipping_fr`, `free_shipping_de` et `free_shipping_us` dans `config/packages/formation_m14_multisite_fixtures.yaml`. Le statut de fusion de la pull request est à vérifier.
+
+### Décisions et écarts rencontrés
+
+- **`exclusive: false` explicite** sur les 7 promotions de panier : sans cette option, la fabrique de Sylius tire la valeur au hasard (`vendor/sylius/sylius/src/Sylius/Bundle/CoreBundle/Fixture/Factory/PromotionExampleFactory.php`, ligne 128).
+- **Seuil après remises, seuil inclus.** La règle `item_total` compare le total des articles **après** remises, avec `>=`. Avec `spring_france` (-10 % dès 50 EUR), un panier français de 65 EUR tombe à 58,50 EUR et n'a pas la livraison offerte.
+- **Scénarios amendés deux fois, avec validation humaine** (le 14 décembre 2026, voir l'en-tête de `features/Formation/ticket-15.feature`) : une étape qui reproduit le site du jeu de données (le channel par défaut de Sylius est en USD et sans zone de livraison), puis le total « €0.00 » à la place de « my cart shipping should be for free » (qui attend « $0.00 » en dur). Le gel des scénarios a donc été levé par un humain, pas par un agent.
+- **Suite API.** Les scénarios sont `@api` et tournent dans la suite `formation_api` (`make behat ARGS='--suite=formation_api'`) : détails et raisons dans [scénarios Behat, section 6](behat.md#la-suite-formation_api-scénarios-api).
+- **Mutation du seuil.** Une mutation du seuil a été faite pour vérifier que les scénarios détectent une régression ; sa nature exacte et son résultat sont à vérifier auprès de l'orchestrateur.
+
+### Fichiers du ticket
+
+- `config/packages/formation_m14_multisite_fixtures.yaml` : promotions et `exclusive: false`.
+- `features/Formation/ticket-15.feature` : trois scénarios (France sous le seuil, France au-dessus, Allemagne au-dessus du seuil français mais sous le sien).
+- `tests/Formation/Behat/Context/MultisiteDatasetContext.php` et `tests/Formation/Behat/MultisiteDatasetReader.php` ; service dans `config/services_test.yaml` ; suite `formation_api` dans `behat.dist.php` ; `Makefile` (`BEHAT_SUITES`).
+- Résultat de `make behat` : non communiqué ici.
+
+## 12. Ce qui n'existe pas encore
 
 - Devcontainer : ticket S1-4.
 - Validation de ce guide sur une machine vierge : ticket S1-5. La boucle complète a été suivie sur trois tickets depuis un seul poste ; elle reste à éprouver sur une autre machine.
