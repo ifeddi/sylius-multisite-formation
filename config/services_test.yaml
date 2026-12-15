@@ -25,3 +25,23 @@ services:
             - '@sylius.factory.channel_pricing'
             - '@sylius.generator.slug'
             - '@router'
+
+    # Contexte Behat du ticket #15 (S1-6) : site et promotion « livraison offerte » du jeu de données multi-sites
+    App\Tests\Formation\Behat\Context\MultisiteDatasetContext:
+        public: true
+        arguments:
+            - '@sylius.behat.shared_storage'
+            - '@sylius.repository.channel'
+            - '@sylius.repository.country'
+            - '@sylius.repository.currency'
+            - '@sylius.repository.locale'
+            - '@sylius.repository.zone'
+            - '@sylius.repository.promotion'
+            - '@sylius.factory.channel'
+            - '@sylius.factory.country'
+            - '@sylius.factory.currency'
+            - '@sylius.factory.locale'
+            - '@sylius.factory.zone'
+            - '@sylius.factory.shop_billing_data'
+            - '@sylius.fixture.example_factory.promotion'
+            - '%kernel.project_dir%'

@@ -10,7 +10,8 @@
 #
 # Jeu de données : 20 produits (6 catégories, 2 produits configurables avec variantes, attributs, images),
 # noms et descriptions traduits en fr / de / en, origine et fournisseurs, 10 clients (retail et B2B),
-# environ 30 commandes réparties sur les sites, 4 promotions de panier et 1 promotion de catalogue.
+# environ 30 commandes réparties sur les sites, 7 promotions de panier et 1 promotion de catalogue.
+# Livraison offerte au-dessus d'un seuil, par site : HQ 75 EUR, FR 60 EUR, DE 80 EUR, US 75 USD.
 # Le produit « Maple Syrup » n'est vendu qu'aux États-Unis, l'huile d'olive pas aux États-Unis.
 #
 # Les identifiants des comptes de test (administrateur, API, clients) sont définis ci-dessous.
@@ -561,6 +562,7 @@ sylius_fixtures:
                             welcome:
                                 code: 'welcome'
                                 name: 'Bienvenue : 10 % avec le code WELCOME10'
+                                exclusive: false
                                 channels: ['HQ', 'SITE_FR', 'SITE_DE', 'SITE_US']
                                 coupon_based: true
                                 coupons:
@@ -573,6 +575,7 @@ sylius_fixtures:
                                 code: 'spring_france'
                                 name: 'Soldes de printemps France : -10 % dès 50 EUR'
                                 priority: 2
+                                exclusive: false
                                 starts_at: '-1 day'
                                 ends_at: '+60 days'
                                 channels: ['SITE_FR']
@@ -589,6 +592,7 @@ sylius_fixtures:
                                 code: 'free_shipping_us'
                                 name: 'Free shipping over 75 USD'
                                 priority: 3
+                                exclusive: false
                                 channels: ['SITE_US']
                                 rules:
                                     -   type: 'item_total'
@@ -599,10 +603,56 @@ sylius_fixtures:
                                     -   type: 'shipping_percentage_discount'
                                         configuration:
                                             percentage: 100
+                            free_shipping_hq:
+                                code: 'free_shipping_hq'
+                                name: 'Livraison offerte dès 75 EUR (HQ)'
+                                priority: 3
+                                exclusive: false
+                                channels: ['HQ']
+                                rules:
+                                    -   type: 'item_total'
+                                        configuration:
+                                            HQ:
+                                                amount: 75.00
+                                actions:
+                                    -   type: 'shipping_percentage_discount'
+                                        configuration:
+                                            percentage: 100
+                            free_shipping_fr:
+                                code: 'free_shipping_fr'
+                                name: 'Livraison offerte dès 60 EUR (France)'
+                                priority: 3
+                                exclusive: false
+                                channels: ['SITE_FR']
+                                rules:
+                                    -   type: 'item_total'
+                                        configuration:
+                                            SITE_FR:
+                                                amount: 60.00
+                                actions:
+                                    -   type: 'shipping_percentage_discount'
+                                        configuration:
+                                            percentage: 100
+                            free_shipping_de:
+                                code: 'free_shipping_de'
+                                name: 'Livraison offerte dès 80 EUR (Allemagne)'
+                                priority: 3
+                                exclusive: false
+                                channels: ['SITE_DE']
+                                rules:
+                                    -   type: 'item_total'
+                                        configuration:
+                                            SITE_DE:
+                                                amount: 80.00
+                                actions:
+                                    -   type: 'shipping_percentage_discount'
+                                        configuration:
+                                            percentage: 100
                             wholesale_discount:
                                 code: 'wholesale_discount'
                                 name: 'B2B : -15 % pour le groupe Wholesale'
                                 priority: 1
+                                exclusive: false
                                 channels: ['HQ', 'SITE_FR', 'SITE_DE', 'SITE_US']
                                 rules:
                                     -   type: 'customer_group'

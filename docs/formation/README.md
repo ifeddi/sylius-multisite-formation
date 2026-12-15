@@ -69,7 +69,7 @@ Défini dans `config/packages/formation_m14_multisite_fixtures.yaml` (suite `for
 | Origine et fournisseurs | champ `origin` renseigné sur chaque produit ; 6 fournisseurs (dont 1 désactivé) visibles dans `/admin/suppliers/` ; 19 produits sur 20 rattachés à un fournisseur (`DARK_CHOCOLATE` n'en a pas), visibles dans la colonne « Fournisseur » de `/admin/products/` (ticket S1-3) |
 | Clients | 10 clients : 7 particuliers (groupe `retail`) et 3 acheteurs professionnels (groupe `wholesale`) |
 | Commandes | 31 commandes réparties sur les 4 sites, terminées (`fulfilled`) et en cours (`new`) |
-| Promotions | code `WELCOME10` (-10 %, tous sites) · France : -10 % dès 50 EUR · États-Unis : livraison offerte dès 75 USD · groupe B2B : -15 % · promotion de catalogue « Journées du café » : -15 % sur le café |
+| Promotions | code `WELCOME10` (-10 %, tous sites) · France : -10 % dès 50 EUR · livraison offerte par site : HQ dès 75 EUR, France dès 60 EUR, Allemagne dès 80 EUR, États-Unis dès 75 USD (seuil sur le total des articles après remises, seuil inclus) · groupe B2B : -15 % · promotion de catalogue « Journées du café » : -15 % sur le café |
 | Paiement et livraison | virement et paiement à la livraison sur tous les sites ; livraison forfaitaire Europe (590 à 790) et États-Unis (999), en centimes |
 
 Les images sont des visuels de démonstration générés (`data/formation/images/`).
@@ -175,7 +175,7 @@ Les commandes `php bin/console` de ce tableau se lancent dans le conteneur (voir
 | M16 | Principes SOLID dans Sylius | `docs/formation/solid.md` (erreur et correction par principe, écarts de Sylius, check-list de revue) ; exemples réels dans `src/Formation/` et `tests/Formation/` |
 | M15 | Sécurité (secrets, clés, pipeline) | `scripts/formation/secrets-audit.sh`, `scripts/formation/db-anonymize.sh` + `anonymize.sql`, `.gitignore` (clé de chiffrement, dumps) |
 | M17 | Synchronisation des clients et des commandes payées vers Salesforce, asynchrone (Messenger, RabbitMQ). **Module complémentaire, hors du programme des 3 jours** | `src/Formation/Module17Salesforce/`, `config/packages/formation_m17_salesforce.yaml`, `docs/formation/salesforce.md`, `docker/php/Dockerfile` (extension `amqp`) |
-| M18 | Scénarios Behat générés depuis les critères d'acceptation d'un ticket, exécutés sur une base de test. **Module complémentaire, hors du programme des 3 jours** | `src/Formation/Module18Behat/` (commande `formation:behat:generate`), `scripts/formation/behat-generate.sh`, `Makefile` (`make test-db`, `make behat`, `make behat-generate`), `behat.dist.php` (suite `formation`), `tests/bootstrap.php` et `tests/Formation/Behat/Guard/` (garde : Behat ne tourne que sur `sylius_test`), `config/services_test.yaml`, `features/Formation/` (`ticket-11.feature`, `ticket-12.feature`), `tests/Formation/Behat/` (contextes `ProductOriginContext` et `SupplierContext`), `tests/Formation/Module18Behat/`, `docs/formation/behat.md` |
+| M18 | Scénarios Behat générés depuis les critères d'acceptation d'un ticket, exécutés sur une base de test. **Module complémentaire, hors du programme des 3 jours** | `src/Formation/Module18Behat/` (commande `formation:behat:generate`), `scripts/formation/behat-generate.sh`, `Makefile` (`make test-db`, `make behat`, `make behat-generate`), `behat.dist.php` (suites `formation` et `formation_api`), `tests/bootstrap.php` et `tests/Formation/Behat/Guard/` (garde : Behat ne tourne que sur `sylius_test`), `config/services_test.yaml`, `features/Formation/` (`ticket-11.feature`, `ticket-12.feature`, `ticket-15.feature`), `tests/Formation/Behat/` (contextes `ProductOriginContext`, `SupplierContext` et `MultisiteDatasetContext`), `tests/Formation/Module18Behat/`, `docs/formation/behat.md` |
 
 Le module M17 est complémentaire : le programme reste celui des 16 modules ci-dessus. `make qa` et `make test` ne changent pas (ils exécutent aussi les tests du module M17, dans `tests/Formation/Module17Salesforce/`). La fonction est désactivée par défaut et n'a jamais été exécutée contre Salesforce : voir [la documentation du module](salesforce.md).
 
@@ -197,7 +197,7 @@ Le module M18 est lui aussi complémentaire. Il ajoute l'étape « Scénarios »
 make qa                                  # ECS + PHPStan + PHPUnit, dans le conteneur php
 make test                                # PHPUnit seul
 make test-db                             # crée la base sylius_test (schéma seul), une fois, pour Behat
-make behat                               # Behat (suite « formation »), environnement test, base sylius_test
+make behat                               # Behat (suites « formation » puis « formation_api »), environnement test, base sylius_test
 make behat-generate ISSUE=28             # squelettes de scénarios Behat d'un ticket (CLI gh requise)
 scripts/formation/secrets-audit.sh        # inventaire des secrets suivis par Git
 ```
